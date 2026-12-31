@@ -3702,7 +3702,9 @@ function updatePisteLive(force){
 'use strict';
 /* ---------- route home / to a friend / to a meeting point ----------
    Graph over the geographic piste tracks (downhill), junctions where tracks
-   meet, and lift edges (bottom -> top; gondolas/funiculars also download).
+   meet, and lift edges (bottom -> top; gondolas/funiculars can download but
+   carry a heavy penalty, so a route skis down and rides lifts up unless
+   there is no reasonable piste way).
    Lift endpoints come from the panorama lines warped back to geographic
    coordinates, so treat the result as a good estimate, not gospel. */
 const DESTS={
@@ -3825,7 +3827,9 @@ function buildRouteGraph(){
   const pretty=l.name.replace(/\b\w/g,c=>c.toUpperCase());
   add(bn,tn,9*60,'lift',pretty+' lift',{liftId:l.id,dist:Math.hypot(top[0]-bottom[0],top[1]-bottom[1])});
   if(DOWNLOAD_LIFTS.has(l.id))
-   add(tn,bn,9*60,'lift',pretty+' lift (down)',{liftId:l.id,down:true,dist:Math.hypot(top[0]-bottom[0],top[1]-bottom[1])});
+   /* penalty is routing-only (not counted in ETA): riding a lift down is a
+      last resort, ~1h worse than skiing down / riding lifts up */
+   add(tn,bn,9*60,'lift',pretty+' lift (down)',{liftId:l.id,down:true,penalty:3600,dist:Math.hypot(top[0]-bottom[0],top[1]-bottom[1])});
   const connect=(fromNode,pt,toLift)=>{
    const cands=[];
    for(const [k,p] of nodePt){
@@ -3888,7 +3892,7 @@ function dijkstra(startGeo,destGeo,excludeLifts,allowedColors,destRadius){
     const st=exStatus.liftById.get(e.liftId);
     if(st&&st.open===false&&!debugAllOpen())continue;
    }
-   const nd=du+e.cost;
+   const nd=du+e.cost+(e.penalty||0);
    if(nd<(dist.get(e.to)??Infinity)){
     dist.set(e.to,nd);prev.set(e.to,{from:u,edge:e});push(nd,e.to);
    }
@@ -3901,7 +3905,9 @@ function dijkstra(startGeo,destGeo,excludeLifts,allowedColors,destRadius){
  edges.reverse();
  const goalPt=nodePt.get(goal);
  const finalDist=goalPt?Math.hypot(goalPt[0]-destGeo[0],goalPt[1]-destGeo[1]):0;
- return {edges,totalSec:dist.get(goal)+finalDist/1.25,goal,goalPt,finalDist,destGeo};
+ /* real travel time only — routing penalties (lift-down) don't inflate ETA */
+ const totalSec=edges.reduce((a,e)=>a+e.cost,0)+finalDist/1.25;
+ return {edges,totalSec,goal,goalPt,finalDist,destGeo};
 }
 function routeSteps(result){
  const {nodePt}=buildRouteGraph();
@@ -3983,7 +3989,7 @@ function computeRoute(dest){
   const alt=dijkstra(startGeo,dest.geo,lateLifts,allowed,dest.radius);
   if(alt){result=alt;steps=routeSteps(alt);rerouted=true}
  }
- currentRoute={dest,steps,totalSec:result.totalSec,rerouted,computedAt:Date.now(),allowedColors:[...allowed]};
+ currentRoute={dest,steps,totalSec:result.totalSec,rerouted,computedAt:Date.now(),animUntil:Date.now()+60000,allowedColors:[...allowed]};
  renderRouteCard();
  exEl('liveSheet').open&&exEl('liveSheet').close();
  exEl('todaySheet').open&&exEl('todaySheet').close();
@@ -3998,7 +4004,7 @@ function computeRoute(dest){
   frame([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)],
    terrain?0.9:2.2,true,true);
  }
- schedule();
+ schedule();startRouteAnim();
  return true;
 }
 function renderRouteCard(){
@@ -4056,6 +4062,9 @@ function renderRouteCard(){
    else if(close!=null&&close-arrive<25)warns.push('Tight: '+s.label+' closes at '+st.hours[1]+', you reach it ~'+minsText(arrive)+'.');
   }
  }
+ for(const s of steps)
+  if(s.kind==='lift'&&s.down)
+   warns.push('This rides '+s.label.replace(/ \(down\)$/,'')+' down — skiing down would take much longer.');
  const closedNames=debugAllOpen()?[]:steps.filter(s=>s.kind==='ski'&&s.track!=null&&exStatus.pisteByRun.get(s.track)?.open===false).map(s=>s.label);
  if(closedNames.length){warns.push('Closed today on this route: '+[...new Set(closedNames)].join(', ')+'.');bad=true}
  const lia=exStatus.liaison;
@@ -4066,27 +4075,95 @@ function renderRouteCard(){
  warnEl.textContent=warns.join(' ');
 }
 exEl('routeClose').addEventListener('click',()=>{currentRoute=null;exEl('routeCard').hidden=true;schedule()});
+/* marching-ants animation while a fresh route is on screen (first minute;
+   after that the bold static route stays, to save battery on the mountain) */
+let routeAnimId=0,routeAnimLast=0;
+function routeAnimTick(t){
+ routeAnimId=0;
+ if(!currentRoute||Date.now()>(currentRoute.animUntil||0))return;
+ if(t-routeAnimLast>33){routeAnimLast=t;schedule()}
+ routeAnimId=requestAnimationFrame(routeAnimTick);
+}
+function startRouteAnim(){
+ if(routeAnimId||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ routeAnimId=requestAnimationFrame(routeAnimTick);
+}
 function drawRoute(){
  if(!currentRoute)return;
  const terrain=liveTerrainMode();
- for(const s of currentRoute.steps){
-  if(!s.pts||s.pts.length<2)continue;
-  const pts=terrain?s.pts:s.pts.map(p=>liveWarp(p));
-  if(s.kind==='lift')ctx.setLineDash([7,6]);
-  stroke([pts],'rgba(255,255,255,.92)',8);
-  stroke([pts],s.kind==='lift'?'#e86814':s.kind==='walk'?'#5e7184':'#7b1fa2',4.5);
-  ctx.setLineDash([]);
+ const items=[];
+ currentRoute.steps.forEach((s,i)=>{
+  if(!s.pts||s.pts.length<2)return;
+  const world=terrain?s.pts:s.pts.map(p=>liveWarp(p));
+  items.push({s,i,pts:world.map(p=>screen(p))});
+ });
+ if(!items.length)return;
+ const core={ski:'#cc1e8a',lift:'#f26d0d',walk:'#54687c'};
+ const trace=pts=>{ctx.beginPath();
+  pts.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]))};
+ ctx.save();
+ /* mute the rest of the map so the chosen route is the obvious line */
+ ctx.fillStyle='rgba(7,26,51,.16)';ctx.fillRect(0,0,W,H);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ /* casing: dark outline, then a white ring, so it reads over any piste */
+ for(const [col,w] of [['#0a1f3d',13.5],['#ffffff',10]]){
+  ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash([]);
+  for(const {pts} of items){trace(pts);ctx.stroke()}
  }
- const all=currentRoute.steps.flatMap(s=>s.pts);
- if(all.length){
-  const end=screen(terrain?all[all.length-1]:liveWarp(all[all.length-1]));
-  ctx.save();
-  ctx.beginPath();ctx.arc(end[0],end[1],11,0,7);ctx.fillStyle='#7b1fa2';ctx.fill();
-  ctx.lineWidth=2.6;ctx.strokeStyle='#fff';ctx.stroke();
-  ctx.fillStyle='#fff';ctx.font='720 11px Inter, Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('★',end[0],end[1]+.5);
-  ctx.restore();
+ /* colored core per step kind: ski solid, lift dashed, walk dotted */
+ ctx.shadowColor='rgba(10,31,61,.45)';ctx.shadowBlur=6;
+ for(const {s,pts} of items){
+  ctx.strokeStyle=core[s.kind]||core.ski;ctx.lineWidth=6.2;
+  ctx.setLineDash(s.kind==='lift'?[11,7]:s.kind==='walk'?[2.5,8]:[]);
+  trace(pts);ctx.stroke();
  }
+ ctx.shadowBlur=0;ctx.setLineDash([]);
+ /* white marching ants flowing in the direction of travel */
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=2.4;
+  ctx.setLineDash([7,13]);
+  ctx.lineDashOffset=-(Date.now()/28)%20;
+  for(const {pts} of items){trace(pts);ctx.stroke()}
+  ctx.setLineDash([]);ctx.lineDashOffset=0;
+ }
+ /* numbered badge at each step's midpoint, matching the route card */
+ const midPoint=pts=>{
+  const segs=[];let total=0;
+  for(let j=1;j<pts.length;j++){
+   const d=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);
+   segs.push(d);total+=d;
+  }
+  let target=total/2;
+  for(let j=0;j<segs.length;j++){
+   if(target<=segs[j]||j===segs.length-1){
+    const f=segs[j]?target/segs[j]:0;
+    return [pts[j][0]+(pts[j+1][0]-pts[j][0])*f,
+            pts[j][1]+(pts[j+1][1]-pts[j][1])*f];
+   }
+   target-=segs[j];
+  }
+  return pts[0];
+ };
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const {s,i,pts} of items){
+  const [x,y]=midPoint(pts);
+  if(x<-20||y<-20||x>W+20||y>H+20)continue;
+  ctx.beginPath();ctx.arc(x,y,10.5,0,7);
+  ctx.fillStyle=core[s.kind]||core.ski;ctx.fill();
+  ctx.lineWidth=2.4;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='760 11px Inter, Arial';
+  ctx.fillText(String(i+1),x,y+.5);
+ }
+ /* destination star */
+ const lastPts=items[items.length-1].pts,end=lastPts[lastPts.length-1];
+ ctx.beginPath();ctx.arc(end[0],end[1],14.5,0,7);
+ ctx.fillStyle='#0a1f3d';ctx.fill();
+ ctx.beginPath();ctx.arc(end[0],end[1],12.5,0,7);
+ ctx.fillStyle='#cc1e8a';ctx.fill();
+ ctx.lineWidth=2.4;ctx.strokeStyle='#fff';ctx.stroke();
+ ctx.fillStyle='#fff';ctx.font='720 13px Inter, Arial';
+ ctx.fillText('★',end[0],end[1]+.5);
+ ctx.restore();
 }
 function drawMeet(){
  if(!meetPoint)return;
@@ -4299,10 +4376,18 @@ function renderRouteColors(){
 function openLiveFromGo(){
  exEl('goSheet').close();liveRender();exEl('liveSheet').showModal();
 }
+let goFriendsSig='';
 function renderGoFriends(){
  const wrap=exEl('goFriends'),empty=exEl('goFriendsEmpty');
- wrap.replaceChildren();
  const members=[...live.members.values()].sort((a,b)=>a.name.localeCompare(b.name));
+ /* liveRender calls this twice a second while the sheet is open; rebuilding
+    the buttons that often eats taps, so skip unless something visible changed */
+ const sig=members.map(m=>m.id+'|'+m.name+'|'+(m.fix&&live.fix
+   ?Math.round(Math.hypot(m.fix.geo[0]-live.fix.geo[0],m.fix.geo[1]-live.fix.geo[1])/100)
+   :m.fix?'x':'-')).join(';')+'#'+(live.room?'r':'');
+ if(sig===goFriendsSig&&wrap.children.length)return;
+ goFriendsSig=sig;
+ wrap.replaceChildren();
  empty.hidden=members.length>0;
  if(!members.length){
   empty.textContent=live.room
