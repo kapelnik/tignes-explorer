@@ -1,6 +1,6 @@
 // Tignes Explorer offline shell. Must sit next to index.html so its scope
 // covers the home-screen start URL.
-const CACHE = 'tignes-explorer-v9';
+const CACHE = 'tignes-explorer-v10';
 const CORE = ['./', 'index.html'];
 
 self.addEventListener('install', (event) => {
@@ -38,11 +38,12 @@ self.addEventListener('fetch', (event) => {
       }
       return response;
     }).catch(() => null);
-    if (cached) {
+    if (cached && request.mode !== 'navigate') {
       event.waitUntil(network);
       return cached;
     }
     const fresh = await network;
+    if (!fresh && cached) return cached;
     if (fresh) return fresh;
     if (request.mode === 'navigate') {
       const shell = await cache.match(new URL('index.html', self.registration.scope));
