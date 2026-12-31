@@ -4246,9 +4246,9 @@ function renderRouteCard(){
    else if(close!=null&&close-arrive<25)warns.push('Tight: '+s.label+' closes at '+st.hours[1]+', you reach it ~'+minsText(arrive)+'.');
   }
  }
- for(const s of steps)
-  if(s.kind==='lift'&&s.down)
-   warns.push('This rides '+s.label.replace(/ \(down\)$/,'')+' down — skiing down would take much longer.');
+ /* No "this takes longer" warning for riding a lift down or for a route
+    lengthened by avoiding a colour (e.g. red): that is the skier's choice
+    and they are not in a hurry. Only feasibility warnings below. */
  const closedNames=debugAllOpen()?[]:steps.filter(s=>s.kind==='ski'&&s.track!=null&&exStatus.pisteByRun.get(s.track)?.open===false).map(s=>s.label);
  if(closedNames.length){warns.push('Closed today on this route: '+[...new Set(closedNames)].join(', ')+'.');bad=true}
  const lia=exStatus.liaison;
