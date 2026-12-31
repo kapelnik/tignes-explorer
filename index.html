@@ -639,6 +639,20 @@ h1 em{font-style:normal;font-weight:480;color:#6485a4}
 .liveChecks{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
 .liveChecks label{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:560;cursor:pointer}
 .liveChecks input{width:19px;height:19px;accent-color:#065dca;margin:0}
+/* Temporary debug location (remove on the mountain): amber = fake fix. */
+#debugBox{margin-top:14px;border:1.5px dashed #d98a00;background:#fff8e8;border-radius:12px;padding:12px 13px;text-align:right}
+#debugBox .debugHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#debugBox .debugTitle{font-size:14px;font-weight:750;color:#7a4a00}
+#debugToggle{background:#7a4a00;color:#fff;border-radius:10px;padding:9px 13px;font-size:13.5px;font-weight:700;min-height:40px}
+#debugToggle[aria-pressed=false]{background:#eef4f9;color:#456179}
+#debugBox p{font-size:12.5px;color:#6b5426;line-height:1.6;margin:8px 0 0}
+#debugSpots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;direction:ltr}
+#debugSpots button{background:#fff;border:1.5px solid #e3c98f;border-radius:10px;padding:9px 6px;min-height:58px;color:#5c430f;font-size:12.5px;font-weight:700;line-height:1.3}
+#debugSpots button small{display:block;font-weight:550;color:#8a6d2f;margin-top:2px}
+#debugSpots button[aria-pressed=true]{background:#7a4a00;border-color:#7a4a00;color:#fff}
+#debugSpots button[aria-pressed=true] small{color:#ffe1a8}
+#debugSpots button:disabled{opacity:.45}
+#debugStatus{font-weight:650;color:#7a4a00}
 .liveField{display:flex;flex-direction:column;gap:5px;flex:1 1 150px}
 .liveField label{font-size:12.5px;font-weight:620;color:#456179}
 .liveField input{height:44px;border:1px solid #dae3eb;border-radius:10px;padding:0 12px;font-size:16px;background:#f6f9fc;color:var(--ink);min-width:0;width:100%}
@@ -1009,7 +1023,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p>Tap a line or name to see its row and profile. Tap a row to zoom to the piste. Drag to move, pinch or scroll to zoom, and use the home button to see all 160 entries.</p>
 <p>Choose either resort or any of the eight sectors from the map menu. Search by piste, sector or resort. Tap a column to sort. Choosing a faded piste clears filters hiding it. The target button brings the selected piste back into view.</p>
 <h3>Live location &amp; friends</h3>
-<p>Tap the target button or <b>Live</b> to put your GPS dot on the map, with the nearest piste. The panorama is schematic, so the dot is approximate there; in <b>Routes → Terrain</b> it sits on the geographic tracks. In <b>Live</b> you can also create a room and send its code to friends: everyone who joins with the code sees each other live, with no account. Sharing works only while the app is open on screen — iPhone blocks background location for web apps — so for always-on sharing with the screen closed, use Find My or WhatsApp live location alongside.</p>
+<p>Tap the target button or <b>Live</b> to put your GPS dot on the map, with the nearest piste. The panorama is schematic, so the dot is approximate there; in <b>Routes → Terrain</b> it sits on the geographic tracks. In <b>Live</b> you can also create a room and send its code to friends: everyone who joins with the code sees each other live, with no account. Sharing works only while the app is open on screen — iPhone blocks background location for web apps — so for always-on sharing with the screen closed, use Find My or WhatsApp live location alongside. For now, <b>Live</b> also has a temporary amber <b>debug location</b> (on by default) that puts each person on one of three fake mountain spots instead of real GPS, so the room can be tested from home; turn it off there to use real GPS.</p>
 <h3>Today, offline &amp; getting home</h3>
 <p>Tap <b>Today</b> for live lift and piste openings for the whole domain (closed pistes fade on the map and in the list; closed lifts turn red), closing times, and weather, wind and snow by sector. Restaurants, bars, toilets and drinking water from OpenStreetMap are on the map — tap an icon; toggle them under map layers.</p>
 <p>In <b>Live</b>, <b>Route home / to a friend</b> builds a piste-and-lift route from your GPS to Val Claret, another village, a friend or a shared meeting point, and warns if a lift on the way closes before you reach it. Quick messages (“מחכה למעלה”, “יורד עכשיו”…) go to everyone in the room.</p>
@@ -1042,6 +1056,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <label><input type="checkbox" id="followMe" aria-label="Follow me on the map">Follow me on the map</label>
    <label><input type="checkbox" id="keepAwake" checked aria-label="Keep screen on">Keep screen on</label>
   </div>
+  <div id="debugBox" dir="rtl" lang="he">
+   <div class="debugHead">
+    <span class="debugTitle">דיבאג · מיקום מדומה על ההר</span>
+    <button id="debugToggle" type="button" aria-pressed="true">דיבאג פעיל</button>
+   </div>
+   <p>לבדיקה מהבית בלבד: במקום GPS אמיתי, כל אחד מקבל אחת מ־3 נקודות על ההר, והיא זזה לאט כדי לבדוק עדכונים חיים. כשנכנסים לחדר, הנקודה נבחרת אוטומטית כך שכל חבר (עד 3) יהיה במקום אחר — אפשר גם להחליף ידנית. המיקום האמיתי לא נאסף ולא נשלח. כיבוי הדיבאג מחזיר מיד ל־GPS אמיתי.</p>
+   <div id="debugSpots" role="group" aria-label="בחירת נקודת דיבאג">
+    <button type="button" data-spot="0" aria-pressed="true">1 · Piste Henri<small>Tovière · 2,400 m</small></button>
+    <button type="button" data-spot="1" aria-pressed="false">2 · Carline<small>Palet · 2,300 m</small></button>
+    <button type="button" data-spot="2" aria-pressed="false">3 · Anémone<small>Aiguille Percée · 2,306 m</small></button>
+   </div>
+   <p id="debugStatus" aria-live="polite"></p>
+  </div>
 
   <h3>Friends on the map</h3>
   <div id="joinBox">
@@ -1053,7 +1080,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <button id="createRoom" class="livePrimary">Create room</button>
     <button id="joinRoom" class="liveGhost">Join with code</button>
    </div>
-   <p class="liveNote">Create a room and send the code to your friends. Each friend opens this app, taps <b>Live</b>, writes a name, pastes the code and allows location. No account, no install. Locations update every few seconds while the app is open.</p>
+   <p class="liveNote">Create a room and send the code to your friends. Each friend opens this app, taps <b>Live</b>, writes a name and pastes the code. With debug on (above) nobody needs location permission — each person appears on a different mountain spot. No account, no install. Locations update every few seconds while the app is open.</p>
   </div>
   <div id="roomBox" hidden>
    <div class="liveRow" style="justify-content:space-between">
@@ -1087,7 +1114,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <p id="liveMsg" aria-live="polite"></p>
 
   <p class="liveNote"><b>Screen closed?</b> iPhone blocks location for web apps in the background, so sharing pauses when you lock the phone or switch apps, and friends see “last seen … ago”. Keep the app open on screen to stay live (that is what “Keep screen on” is for). For always-on sharing with the screen closed, use Apple <b>Find My</b> or WhatsApp live location alongside this map.</p>
-  <p class="liveNote"><b>Privacy.</b> Locations are encrypted with the room code and relayed through free public MQTT relays (HiveMQ / EMQX). Nothing is stored by this app; stopping GPS or leaving the room ends sharing. The code is the password — send it only to your group.</p>
+  <p class="liveNote"><b>Privacy.</b> Locations are encrypted with the room code and relayed through free public MQTT relays (HiveMQ / EMQX). Nothing is stored by this app; stopping GPS or leaving the room ends sharing. The code is the password — send it only to your group. While debug is on, only the fake mountain spot is shared, never your real location.</p>
  </div>
 </dialog>
 <dialog id="todaySheet" class="sheet" aria-labelledby="todayTitle">
@@ -1338,16 +1365,25 @@ document.addEventListener('fullscreenchange',()=>{
 const canvas=$('panorama'),ctx=canvas.getContext('2d'),img=$('art'),M=$('map');
 let W=0,H=0,dpr=1,cam={x:5785,y:1660,s:1},baseScale=.22,paint=0,anim=0,labels=[],atHome=true,dragging=false;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+/* Free pan/zoom: you may zoom out past the home framing and put the map
+   where you like. The only limit keeps a good part of the map on screen,
+   so it can never be lost — in particular it is never pinned to the
+   bottom (or any edge) when the viewport is taller than the panorama. */
+const minScale=()=>baseScale*0.45;
+function freeConstrain(c,mapW,mapH,top=0){
+ c.s=clamp(c.s,minScale(),Math.max(3.4,baseScale*17));
+ const mx=W/(2*c.s),my=H/(2*c.s);
+ const padX=Math.min(160,mapW*c.s*0.4)/c.s,padY=Math.min(160,mapH*c.s*0.4)/c.s;
+ c.x=clamp(c.x,Math.min(mx,mapW-mx)-padX,Math.max(mx,mapW-mx)+padX);
+ c.y=clamp(c.y,Math.min(top+my,top+mapH-my)-padY,Math.max(top+my,top+mapH-my)+padY);
+ return c
+}
 const screen=([x,y])=>[(x-cam.x)*cam.s+W/2,(y-cam.y)*cam.s+H/2];
 const world=(x,y)=>[(x-W/2)/cam.s+cam.x,(y-H/2)/cam.s+cam.y];
 function schedule(){if(!paint)paint=requestAnimationFrame(()=>{paint=0;draw()})}
 function constrain(c){
  if(planning)return routeConstrain(c);
- c.s=clamp(c.s,baseScale,Math.max(3.4,baseScale*17));
- let mx=W/(2*c.s),my=H/(2*c.s);
- c.x=clamp(c.x,mx,7728-mx);
- c.y=clamp(c.y,Math.min(195+my,2943-my),2943-my);
- return c
+ return freeConstrain(c,7728,2943-195,195)
 }
 function move(to,animate=true){
  cancelAnimationFrame(anim);constrain(to);
@@ -1421,8 +1457,7 @@ function resize(){
  else move({...cam,s:cam.s*Math.max(.79,Math.min(1.33,baseScale/prev))},false);
 }
 function zoom(factor,x=W/2,y=H/2,animate=true){
- const [u,v]=world(x,y),s=clamp(cam.s*factor,baseScale,Math.max(3.4,baseScale*17));
- if(!planning&&s<=baseScale*1.005)return overview(animate);
+ const [u,v]=world(x,y),s=clamp(cam.s*factor,minScale(),Math.max(3.4,baseScale*17));
  atHome=false;move({s,x:u-(x-W/2)/s,y:v-(y-H/2)/s},animate)
 }
 function setHover(r){
@@ -1449,18 +1484,19 @@ function selectedPath(r,width){
  }
 }
 function paintPanorama(){
- const [u,v]=world(0,0);
- const sky=Math.max(0,(396-v)*cam.s);
- ctx.drawImage(img,u,Math.max(396,v),W/cam.s,(H-sky)/cam.s,0,sky,W,H-sky);
- if(sky){
-  let g=ctx.createLinearGradient(0,0,0,sky);
-  g.addColorStop(0,'#095b9d');g.addColorStop(1,'#188ecd');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,sky+1);
-  let blend=ctx.createLinearGradient(0,sky,0,sky+75*cam.s);
-  blend.addColorStop(0,'#188ecd');blend.addColorStop(1,'#188ecd00');
-  ctx.fillStyle=blend;ctx.fillRect(0,sky,W,75*cam.s)
+ /* Blue backdrop fills the whole canvas, so the panorama can sit
+    anywhere (centred when zoomed out) with no pale band below it. */
+ let g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,'#095b9d');g.addColorStop(1,'#188ecd');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const [x0,y0]=screen([0,396]),[x1,y1]=screen([7728,2943]);
+ ctx.drawImage(img,0,396,7728,2943-396,x0,y0,x1-x0,y1-y0);
+ if(y0>0&&y0<H){
+  let blend=ctx.createLinearGradient(0,y0,0,y0+75*cam.s);
+  blend.addColorStop(0,'#188ecd8c');blend.addColorStop(1,'#188ecd00');
+  ctx.fillStyle=blend;ctx.fillRect(Math.max(0,x0),y0,Math.min(W,x1)-Math.max(0,x0),75*cam.s)
  }
- return sky
+ return clamp(y0,0,H)
 }
 function drawLifts(){
  if(!$('showLifts').checked)return;
@@ -1635,7 +1671,7 @@ on('panorama','pointermove',e=>{
  if(!dragging&&Math.hypot(x-gesture.x,y-gesture.y)<5)return;
  dragging=true;canvas.style.cursor='grabbing';atHome=false;
  let [a,b]=Array.from(pointers.values()),cx=b?(a[0]+b[0])/2:x,cy=b?(a[1]+b[1])/2:y;
- let s=clamp(gesture.s*(b&&gesture.d?Math.hypot(a[0]-b[0],a[1]-b[1])/gesture.d:1),baseScale,Math.max(3.4,baseScale*17));
+ let s=clamp(gesture.s*(b&&gesture.d?Math.hypot(a[0]-b[0],a[1]-b[1])/gesture.d:1),minScale(),Math.max(3.4,baseScale*17));
  cam=constrain({x:gesture.w[0]-(cx-W/2)/s,y:gesture.w[1]-(cy-H/2)/s,s});schedule()
 });
 function endGesture(e){
@@ -1769,14 +1805,9 @@ on('allMatches','click',()=>showChoices(true));
 on('prevRoute','click',()=>changeTrip(variants()[variants().indexOf(journey)-1]));
 on('nextRoute','click',()=>changeTrip(variants()[variants().indexOf(journey)+1]));
 function routeConstrain(c){
- c.s=clamp(c.s,baseScale,Math.max(3.4,baseScale*17));
- if(schematic){
-  const mx=W/(2*c.s),my=H/(2*c.s);
-  c.x=clamp(c.x,Math.min(mx,3864),Math.max(7728-mx,3864));
-  c.y=clamp(c.y,Math.min(195+my,2943-my),2943-my);
- }else{
-  c.x=clamp(c.x,0,17650);c.y=clamp(c.y,0,12600)
- }
+ if(schematic)return freeConstrain(c,7728,2943-195,195);
+ c.s=clamp(c.s,minScale(),Math.max(3.4,baseScale*17));
+ c.x=clamp(c.x,0,17650);c.y=clamp(c.y,0,12600);
  return c
 }
 function setRouteView(animate=false){
@@ -2297,8 +2328,20 @@ const liveUnB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 // LIVE-PURE-END
 
 // ---------- state ----------
+/* TEMPORARY DEBUG LOCATION (added 31 Dec 2026 for testing from home;
+   remove on the mountain and use real GPS only).
+   Three mid-piste spots in different Tignes sectors, taken from the app's
+   own geographic piste tracks, so nearest-piste, distances, routes home /
+   to a friend and the meeting point all behave as they would on snow.
+   Each person in a room is auto-assigned a different spot (up to 3); the
+   fix drifts slowly around the spot so live updates are visible. */
+const DEBUG_SPOTS=[
+ {name:'Piste Henri',sector:'Tovière',lat:45.459421,lon:6.910523,alt:2402,phase:0},
+ {name:'Carline',sector:'Palet',lat:45.455397,lon:6.889496,alt:2302,phase:2.1},
+ {name:'Anémone',sector:'Aiguille Percée',lat:45.473604,lon:6.896864,alt:2306,phase:4.2}];
 const live={
  on:false,watch:null,fix:null,dispGeo:null,dispPano:null,error:'',
+ debug:true,debugSpot:0,debugManual:false,debugHoldUntil:0,debugLastFix:0,
  follow:false,keepAwake:true,wake:null,
  room:false,code:'',name:'',topic:'',key:null,willPayload:'',
  myId:liveRandomCode(10).toLowerCase(),members:new Map(),sockets:[],
@@ -2375,9 +2418,12 @@ const liveTerrainMode=()=>planning&&!schematic;
 function liveCenterOn(geoPt,panoPt,follow,nearDist){
  if(nearDist!=null&&nearDist>3000)return;
  const terrain=liveTerrainMode(),pt=terrain?geoPt:panoPt;
- const minScale=terrain?0.32:0.55;
+ /* Explicit centring zooms in enough to see the dot; continuous follow
+    keeps whatever zoom the user chose (zooming out to see friends
+    must not snap back in). */
+ const floor=follow?cam.s:(terrain?0.32:0.55);
  atHome=false;
- move({x:pt[0],y:pt[1],s:Math.max(cam.s,minScale)},!follow);
+ move({x:pt[0],y:pt[1],s:Math.max(cam.s,floor)},!follow);
 }
 
 // ---------- GPS ----------
@@ -2391,8 +2437,72 @@ async function liveWakeLock(){
  }catch(e){/* not critical */}
 }
 function liveReleaseWake(){if(live.wake){live.wake.release().catch(()=>{});live.wake=null}}
+/* Debug fix: the spot plus a slow deterministic drift (~±45 m east,
+   ±35 m north, ~4 km/h) so friends see the dot actually move. */
+function liveDebugFix(now){
+ const s=DEBUG_SPOTS[live.debugSpot],t=now/1000;
+ const east=45*Math.sin(t/45+s.phase),north=35*Math.cos(t/60+s.phase);
+ const vEast=Math.cos(t/45+s.phase),vNorth=-(35/60)*Math.sin(t/60+s.phase);
+ const spd=Math.hypot(vEast,vNorth);
+ const hdg=(Math.atan2(vEast,vNorth)*180/Math.PI+360)%360;
+ return liveMakeFix(s.lat+north/111320,
+  s.lon+east/(111320*Math.cos(s.lat*Math.PI/180)),8,s.alt,spd,hdg,now);
+}
+function liveApplyDebugFix(force){
+ if(!live.debug||!live.on)return;
+ const now=Date.now();live.debugLastFix=now;
+ live.fix=liveDebugFix(now);
+ if(!live.dispGeo){live.dispGeo=live.fix.geo.slice();live.dispPano=live.fix.pano.slice()}
+ if(live.follow)liveCenterOn(live.fix.geo,live.fix.pano,true,live.fix.near&&live.fix.near.dist);
+ liveMaybePublish(!!force);
+}
+function liveSetDebugSpot(i,manual){
+ live.debugSpot=clamp(i,0,DEBUG_SPOTS.length-1);
+ if(manual)live.debugManual=true;
+ if(live.debug&&live.on){liveApplyDebugFix(true);liveRender();schedule()}
+ else liveRender();
+}
+/* Keep up to 3 people on different spots without anyone coordinating:
+   if another online member already holds my spot, the auto-assigned one
+   moves to the lowest free spot (a manual pick wins; between two auto
+   picks the larger id moves, so simultaneous joins converge). */
+function liveDebugAutoAssign(){
+ if(!live.debug||live.debugManual||!live.room||!live.on)return;
+ const now=Date.now(),mine=live.debugSpot+1;
+ const others=[...live.members.values()]
+  .filter(m=>m.fix&&m.dbg>=1&&m.dbg<=3&&now-m.presence<45000);
+ const clash=others.filter(m=>m.dbg===mine&&(m.dbgManual||m.id<live.myId));
+ if(!clash.length)return;
+ const taken=new Set(others.map(m=>m.dbg));
+ let next=[1,2,3].find(n=>!taken.has(n));
+ if(!next){
+  const count=n=>others.filter(m=>m.dbg===n).length;
+  next=[1,2,3].sort((a,b)=>count(a)-count(b))[0];
+  if(next===mine)return;
+ }
+ live.debugSpot=next-1;
+ liveApplyDebugFix(true);liveRender();schedule();
+}
+function liveSetDebug(v){
+ if(live.debug===v){liveRender();return}
+ live.debug=v;live.error='';
+ if(live.watch!=null){navigator.geolocation.clearWatch(live.watch);live.watch=null}
+ if(v){
+  if(live.on){liveApplyDebugFix(true);liveStartTimer()}
+ }else if(live.on){
+  /* Back to real GPS immediately. */
+  live.on=false;live.fix=null;live.dispGeo=null;live.dispPano=null;
+  liveStartGps();liveSetFollow(live.follow);
+ }
+ liveRender();schedule();
+}
 function liveStartGps(){
  if(live.on)return;
+ if(live.debug){
+  live.on=true;live.error='';
+  liveApplyDebugFix(true);
+  liveWakeLock();liveStartTimer();liveRender();return;
+ }
  if(!navigator.geolocation){
   live.error='Location is not available in this browser. Open the app over HTTPS and allow location.';
   liveRender();return;
@@ -2470,6 +2580,9 @@ function livePublish(obj){
 function liveMaybePublish(force){
  if(!live.room||!live.fix)return;
  const now=Date.now();
+ /* Debug join: briefly hold the first fix so members already in the room
+    can be seen and a free spot picked before anyone sees an overlap. */
+ if(live.debug&&!live.debugManual&&now<live.debugHoldUntil)return;
  const moved=live.lastPubGeo?Math.hypot(live.fix.geo[0]-live.lastPubGeo[0],live.fix.geo[1]-live.lastPubGeo[1]):1e9;
  if(!force&&now-live.lastPub<4000&&moved<15)return;
  if(!force&&now-live.lastPub<1500)return;
@@ -2477,7 +2590,8 @@ function liveMaybePublish(force){
  const f=live.fix;
  livePublish({v:1,id:live.myId,n:live.name,c:live.color,lat:f.lat,lon:f.lon,
   a:f.acc?Math.round(f.acc):null,alt:f.alt!=null?Math.round(f.alt):null,
-  spd:f.spd!=null?Math.round(f.spd*10)/10:null,fix:f.ts,ts:now});
+  spd:f.spd!=null?Math.round(f.spd*10)/10:null,fix:f.ts,ts:now,
+  dbg:live.debug?live.debugSpot+1:0,dbgm:live.debug&&live.debugManual?1:0});
 }
 function liveHello(){
  if(!live.room)return;
@@ -2536,8 +2650,10 @@ function liveReceive(obj){
  const member={...prev,id:obj.id,
   name:String(obj.n||prev.name||'Friend').slice(0,24),
   color:/^#[0-9a-f]{6}$/i.test(obj.c||'')?obj.c:(prev.color||liveColorFor(obj.id)),
-  presence:Math.min(now,obj.ts||now)};
- if(obj.off){member.off=true;member.fix=null}
+  presence:Math.min(now,obj.ts||now),
+  dbg:Number.isFinite(obj.dbg)?obj.dbg:(prev.dbg||0),
+  dbgManual:obj.dbgm!=null?!!obj.dbgm:!!prev.dbgManual};
+ if(obj.off){member.off=true;member.fix=null;member.dbg=0;member.dbgManual=false}
  else if(obj.hello){if(!member.fix)member.off=member.off||false}
  else if(Number.isFinite(obj.lat)&&Number.isFinite(obj.lon)&&Math.abs(obj.lat)<=90&&Math.abs(obj.lon)<=180){
   member.off=false;
@@ -2545,6 +2661,7 @@ function liveReceive(obj){
   if(!member.dispGeo){member.dispGeo=member.fix.geo.slice();member.dispPano=member.fix.pano.slice()}
  }
  live.members.set(obj.id,member);
+ liveDebugAutoAssign();
  liveRender();schedule();
 }
 async function liveJoinRoom(code){
@@ -2560,7 +2677,8 @@ async function liveJoinRoom(code){
  live.sockets=[];
  for(const url of liveBrokers)liveConnect(url);
  try{history.replaceState(null,'','#room='+code)}catch(e){}
- if(!live.on)liveStartGps();
+ if(live.debug&&!live.debugManual)live.debugHoldUntil=Date.now()+2500;
+ if(!live.on)liveStartGps();else if(live.debug)liveApplyDebugFix(true);
  liveStartTimer();liveRender();
 }
 async function liveLeaveRoom(){
@@ -2588,21 +2706,42 @@ function liveNearText(fix){
 }
 function liveRender(){
  const toggle=liveEl('gpsToggle'),status=liveEl('gpsStatus'),info=liveEl('gpsInfo');
- toggle.textContent=live.on?'Stop my location':'Show my location';
+ toggle.textContent=live.on?(live.debug?'Stop debug location':'Stop my location')
+  :(live.debug?'Show debug location':'Show my location');
  toggle.classList.toggle('on',live.on);
  toggle.setAttribute('aria-pressed',String(live.on));
  liveEl('followMe').checked=live.follow;
  liveEl('keepAwake').checked=live.keepAwake;
+ /* debug box */
+ const dbgToggle=liveEl('debugToggle'),spot=DEBUG_SPOTS[live.debugSpot];
+ dbgToggle.setAttribute('aria-pressed',String(live.debug));
+ dbgToggle.textContent=live.debug?'דיבאג פעיל · כיבוי':'דיבאג כבוי · הפעלה';
+ for(const b of liveEl('debugSpots').children){
+  b.setAttribute('aria-pressed',String(+b.dataset.spot===live.debugSpot));
+  b.disabled=!live.debug;
+ }
+ const clash=[...live.members.values()].some(m=>m.fix&&m.dbg===live.debugSpot+1
+  &&Date.now()-m.presence<45000);
+ liveEl('debugStatus').textContent=!live.debug
+  ?'הדיבאג כבוי — המיקום הוא GPS אמיתי.'
+  :'אתה בנקודה '+(live.debugSpot+1)+' · '+spot.name+' ('+spot.sector+')'
+   +(live.debugManual?' · נבחרה ידנית':' · נבחרה אוטומטית')
+   +(clash?' · שים לב: חבר נוסף על אותה נקודה, בחרו נקודה אחרת':'');
  if(live.error){status.textContent=live.error;info.textContent=''}
  else if(live.on&&live.fix){
-  status.textContent='You · '+liveNearText(live.fix);
+  status.textContent=(live.debug?'DEBUG '+(live.debugSpot+1)+' · '+spot.name+' · ':'You · ')
+   +liveNearText(live.fix);
   const bits=[];
   if(live.fix.alt!=null)bits.push('altitude <b>'+Math.round(live.fix.alt)+' m</b>');
   if(live.fix.spd!=null&&live.fix.spd>0.5)bits.push('speed <b>'+Math.round(live.fix.spd*3.6)+' km/h</b>');
-  if(live.fix.acc)bits.push('GPS ±<b>'+Math.round(live.fix.acc)+' m</b>');
+  if(live.debug)bits.push('<b>fake location</b> — not real GPS');
+  else if(live.fix.acc)bits.push('GPS ±<b>'+Math.round(live.fix.acc)+' m</b>');
   bits.push('updated '+liveAgo(live.fix.ts,Date.now()));
   info.innerHTML=bits.join(' · ')+(live.room?'<br>Sharing with the room while this app stays open on screen.':'');
  }else if(live.on){status.textContent='Locating…';info.textContent='Waiting for the first GPS fix. A clear view of the sky helps.'}
+ else if(live.debug){status.textContent='Debug location is ready';
+  info.innerHTML='Tap <b>Show debug location</b>, or join a room — you will appear at spot <b>'
+   +(live.debugSpot+1)+' · '+spot.name+'</b> with no location permission. Turn debug off below for real GPS.'}
  else{status.textContent='GPS is off';
   info.innerHTML='Your dot appears on the ski map, with the nearest piste. On the schematic panorama it is approximate; in <b>Routes → Terrain</b> it sits on the geographic tracks.'}
  /* room */
@@ -2612,15 +2751,16 @@ function liveRender(){
   liveEl('roomCodeShow').textContent=liveGroupCode(live.code);
   const open=live.sockets.filter(s=>s.state==='open').length;
   liveEl('connStatus').innerHTML=open
-   ?'<b>Connected</b> · '+(live.on?'sharing your location':'your location is off — friends see you as offline')
+   ?'<b>Connected</b> · '+(live.on?(live.debug?'sharing your <b>debug</b> location (spot '+(live.debugSpot+1)+')':'sharing your location'):'your location is off — friends see you as offline')
    :'Connecting to the free relay… check your data connection.';
   const now=Date.now();
-  const sig=JSON.stringify([Math.floor(now/5000),live.on,live.fix&&live.fix.ts,
-   [...live.members.values()].map(m=>[m.id,m.name,m.off,m.fix&&m.fix.ts,Math.floor(m.presence/5000)])]);
+  const sig=JSON.stringify([Math.floor(now/5000),live.on,live.debug,live.debugSpot,live.fix&&live.fix.ts,
+   [...live.members.values()].map(m=>[m.id,m.name,m.off,m.dbg,m.fix&&m.fix.ts,Math.floor(m.presence/5000)])]);
   if(sig===live.memberSig){/* unchanged: keep DOM (and focus) intact */}
   else{live.memberSig=sig;
   const list=liveEl('memberList');list.replaceChildren();
-  const people=[{self:true,name:live.name+' (you)',color:'#1a73e8',fix:live.fix,presence:now,off:!live.on},
+  const people=[{self:true,name:live.name+' (you)',color:'#1a73e8',fix:live.fix,presence:now,off:!live.on,
+    dbg:live.debug&&live.on?live.debugSpot+1:0},
    ...[...live.members.values()].sort((a,b)=>a.name.localeCompare(b.name))];
   for(const m of people){
    const row=document.createElement('button');row.className='member';row.type='button';
@@ -2635,6 +2775,7 @@ function liveRender(){
    else if(!m.fix)sub.textContent='waiting for GPS…';
    else{
     const parts=[liveNearText(m.fix)];
+    if(m.dbg)parts.unshift('DEBUG '+m.dbg+' · '+DEBUG_SPOTS[m.dbg-1].name);
     if(!m.self&&live.fix)parts.unshift(liveDistText(Math.hypot(m.fix.geo[0]-live.fix.geo[0],m.fix.geo[1]-live.fix.geo[1]))+' away');
     parts.push(liveAgo(m.fix.ts,now));
     sub.textContent=parts.join(' · ');
@@ -2663,13 +2804,15 @@ function liveRender(){
  liveBtn.classList.toggle('hasFriends',online>0);
  liveBtn.querySelector('.liveCount').textContent=online;
  liveEl('gpsBtn').setAttribute('aria-pressed',String(live.on&&live.follow));
+ liveEl('gpsBtn').title=live.debug?'Show my debug location':'Show my location';
+ liveEl('gpsBtn').setAttribute('aria-label',liveEl('gpsBtn').title);
  const chip=liveEl('liveChip');
  const showChip=live.on||live.room;
  chip.hidden=!showChip;
  chip.classList.toggle('sharing',live.room&&live.on);
  if(showChip){
   let text;
-  if(live.on&&live.fix)text='You · '+liveNearText(live.fix);
+  if(live.on&&live.fix)text=(live.debug?'DEBUG '+(live.debugSpot+1)+' · ':'You · ')+liveNearText(live.fix);
   else if(live.on)text='Locating…';
   else text='In room · location off';
   if(live.room)text+=' · '+(online?online+' friend'+(online===1?'':'s'):'no friends yet');
@@ -2730,7 +2873,7 @@ function drawLive(){
   if(!m.fix||!m.dispGeo||(m.fix.near&&m.fix.near.dist>3000))continue;
   const stale=now-m.fix.ts>90000||now-m.presence>45000;
   liveDrawPerson(m.dispGeo,m.dispPano,{color:m.color,name:m.name,acc:m.fix.acc,stale,
-   label:m.name+(stale?' · '+liveAgo(m.fix.ts,now):'')});
+   label:m.name+(m.dbg?' · DEBUG '+m.dbg:'')+(stale?' · '+liveAgo(m.fix.ts,now):'')});
  }
  if(live.on&&live.fix&&live.dispGeo&&!(live.fix.near&&live.fix.near.dist>3000)){
   let headingAngle=null;
@@ -2743,7 +2886,8 @@ function drawLive(){
   }
   liveDrawPerson(live.dispGeo,live.dispPano,{color:'#1a73e8',self:true,acc:live.fix.acc,
    pulse:!matchMedia('(prefers-reduced-motion: reduce)').matches,headingAngle,
-   label:live.room?live.name+' (you)':null});
+   label:live.room?live.name+' (you'+(live.debug?' · DEBUG '+(live.debugSpot+1):'')+')'
+    :(live.debug?'DEBUG '+(live.debugSpot+1):null)});
  }
 }
 
@@ -2752,6 +2896,8 @@ function liveStartTimer(){
  if(live.timer)return;
  live.timer=setInterval(()=>{
   const now=Date.now();
+  if(live.debug&&live.on&&now-live.debugLastFix>=2000)liveApplyDebugFix(false);
+  else if(live.debug&&live.on&&live.room)liveMaybePublish(false);
   let moved=false;
   const lerp=(disp,target)=>{const d=[target[0]-disp[0],target[1]-disp[1]];
    if(Math.hypot(d[0],d[1])>0.4)moved=true;return [disp[0]+d[0]*0.45,disp[1]+d[1]*0.45]};
@@ -2773,6 +2919,11 @@ liveEl('liveClose').addEventListener('click',()=>liveEl('liveSheet').close());
 liveEl('liveSheet').addEventListener('click',e=>{if(e.target===liveEl('liveSheet'))liveEl('liveSheet').close()});
 liveEl('gpsToggle').addEventListener('click',()=>{
  if(live.on)liveStopGps();else{liveStartGps();liveSetFollow(true)}
+});
+liveEl('debugToggle').addEventListener('click',()=>liveSetDebug(!live.debug));
+liveEl('debugSpots').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-spot]');
+ if(b&&!b.disabled)liveSetDebugSpot(+b.dataset.spot,true);
 });
 liveEl('gpsBtn').addEventListener('click',()=>{
  if(!live.on){liveStartGps();liveSetFollow(true)}
@@ -3875,7 +4026,7 @@ const OFFLINE_URLS=['./','index.html','data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ
 let swState='none';
 async function registerOffline(){
  if(!('serviceWorker' in navigator)){swState='unsupported';renderOffline();return}
- for(const [url,opts] of [['sw.js',undefined],['data:application/javascript;base64,J3VzZSBzdHJpY3QnOwovKiBUaWduZXMgRXhwbG9yZXIgb2ZmbGluZSBzaGVsbC4KICAgRm9yIGZ1bGwgb2ZmbGluZSBjb250cm9sIHRoaXMgZmlsZSBtdXN0IHNpdCBuZXh0IHRvIGluZGV4Lmh0bWwgYXMgc3cuanMKICAgKGEgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyB1bmRlciBpdHMgb3duIHBhdGgpLiBUaGUgYXBwCiAgIGFsc28gdHJpZXMgYXNzZXRzL3N3LmpzLCB3aGljaCBjYW4gYXQgbGVhc3QgY2FjaGUgdGhlIG1hcCBpbWFnZXMuCiAgIFNhbWUtb3JpZ2luIEdFVHMgYXJlIGNhY2hlLWZpcnN0IHdpdGggYSBiYWNrZ3JvdW5kIHJlZnJlc2g7IG5hdmlnYXRpb25zCiAgIGZhbGwgYmFjayB0byB0aGUgY2FjaGVkIHBhZ2UuIExpdmUgZGF0YSAoc3RhdHVzLCB3ZWF0aGVyLCBmcmllbmRzKSBpcwogICBuZXZlciBjYWNoZWQgaGVyZSDigJQgdGhlIHBhZ2Uga2VlcHMgaXRzIG93biBkYXRlZCBzbmFwc2hvdC4gKi8KY29uc3QgQ0FDSEUgPSAndGlnbmVzLWV4cGxvcmVyLXYxJzsKY29uc3QgQ09SRSA9IFsnLi8nLCAnaW5kZXguaHRtbCcsICdhc3NldHMvcGFub3JhbWEuanBnJywgJ2Fzc2V0cy90ZXJyYWluLmpwZycsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsICdhc3NldHMvYXBwbGUtdG91Y2gtaWNvbi5wbmcnLAogICdhc3NldHMvaWNvbi0xOTIucG5nJywgJ2Fzc2V0cy9pY29uLTUxMi5wbmcnLCAnYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyddOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBhd2FpdCBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAodXJsID0+CiAgICAgIGNhY2hlLmFkZChuZXcgUmVxdWVzdChuZXcgVVJMKHVybCwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLCB7IGNhY2hlOiAncmVsb2FkJyB9KSkpKTsKICAgIGF3YWl0IHNlbGYuc2tpcFdhaXRpbmcoKTsKICB9KSgpKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgZm9yIChjb25zdCBrZXkgb2YgYXdhaXQgY2FjaGVzLmtleXMoKSkKICAgICAgaWYgKGtleSAhPT0gQ0FDSEUpIGF3YWl0IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgIGF3YWl0IHNlbGYuY2xpZW50cy5jbGFpbSgpOwogIH0pKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBldmVudCA9PiB7CiAgY29uc3QgcmVxID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICBjb25zdCB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGNvbnN0IGlzRm9udCA9IHVybC5ob3N0bmFtZSA9PT0gJ2ZvbnRzLmdvb2dsZWFwaXMuY29tJyB8fCB1cmwuaG9zdG5hbWUgPT09ICdmb250cy5nc3RhdGljLmNvbSc7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luICYmICFpc0ZvbnQpIHJldHVybjsgLy8gbGl2ZSBkYXRhOiBuZXR3b3JrIG9ubHkKICBldmVudC5yZXNwb25kV2l0aCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBjb25zdCBjYWNoZWQgPSBhd2FpdCBjYWNoZS5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB9KTsKICAgIGNvbnN0IG5ldHdvcmsgPSBmZXRjaChyZXEpLnRoZW4ocmVzID0+IHsKICAgICAgaWYgKHJlcyAmJiAocmVzLm9rIHx8IHJlcy50eXBlID09PSAnb3BhcXVlJykpIGNhY2hlLnB1dChyZXEsIHJlcy5jbG9uZSgpKTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pLmNhdGNoKCgpID0+IG51bGwpOwogICAgaWYgKGNhY2hlZCkgewogICAgICBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaCgoKSA9PiB7fSkpOwogICAgICByZXR1cm4gY2FjaGVkOwogICAgfQogICAgY29uc3QgZnJlc2ggPSBhd2FpdCBuZXR3b3JrOwogICAgaWYgKGZyZXNoKSByZXR1cm4gZnJlc2g7CiAgICBpZiAocmVxLm1vZGUgPT09ICduYXZpZ2F0ZScpIHsKICAgICAgY29uc3Qgc2hlbGwgPSBhd2FpdCBjYWNoZS5tYXRjaChuZXcgVVJMKCdpbmRleC5odG1sJywgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpKTsKICAgICAgaWYgKHNoZWxsKSByZXR1cm4gc2hlbGw7CiAgICB9CiAgICByZXR1cm4gbmV3IFJlc3BvbnNlKCdPZmZsaW5lJywgeyBzdGF0dXM6IDUwMywgc3RhdHVzVGV4dDogJ09mZmxpbmUnIH0pOwogIH0pKCkpOwp9KTsK',{scope:'./'}],['data:application/javascript;base64,J3VzZSBzdHJpY3QnOwovKiBUaWduZXMgRXhwbG9yZXIgb2ZmbGluZSBzaGVsbC4KICAgRm9yIGZ1bGwgb2ZmbGluZSBjb250cm9sIHRoaXMgZmlsZSBtdXN0IHNpdCBuZXh0IHRvIGluZGV4Lmh0bWwgYXMgc3cuanMKICAgKGEgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyB1bmRlciBpdHMgb3duIHBhdGgpLiBUaGUgYXBwCiAgIGFsc28gdHJpZXMgYXNzZXRzL3N3LmpzLCB3aGljaCBjYW4gYXQgbGVhc3QgY2FjaGUgdGhlIG1hcCBpbWFnZXMuCiAgIFNhbWUtb3JpZ2luIEdFVHMgYXJlIGNhY2hlLWZpcnN0IHdpdGggYSBiYWNrZ3JvdW5kIHJlZnJlc2g7IG5hdmlnYXRpb25zCiAgIGZhbGwgYmFjayB0byB0aGUgY2FjaGVkIHBhZ2UuIExpdmUgZGF0YSAoc3RhdHVzLCB3ZWF0aGVyLCBmcmllbmRzKSBpcwogICBuZXZlciBjYWNoZWQgaGVyZSDigJQgdGhlIHBhZ2Uga2VlcHMgaXRzIG93biBkYXRlZCBzbmFwc2hvdC4gKi8KY29uc3QgQ0FDSEUgPSAndGlnbmVzLWV4cGxvcmVyLXYxJzsKY29uc3QgQ09SRSA9IFsnLi8nLCAnaW5kZXguaHRtbCcsICdhc3NldHMvcGFub3JhbWEuanBnJywgJ2Fzc2V0cy90ZXJyYWluLmpwZycsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsICdhc3NldHMvYXBwbGUtdG91Y2gtaWNvbi5wbmcnLAogICdhc3NldHMvaWNvbi0xOTIucG5nJywgJ2Fzc2V0cy9pY29uLTUxMi5wbmcnLCAnYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyddOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBhd2FpdCBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAodXJsID0+CiAgICAgIGNhY2hlLmFkZChuZXcgUmVxdWVzdChuZXcgVVJMKHVybCwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLCB7IGNhY2hlOiAncmVsb2FkJyB9KSkpKTsKICAgIGF3YWl0IHNlbGYuc2tpcFdhaXRpbmcoKTsKICB9KSgpKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgZm9yIChjb25zdCBrZXkgb2YgYXdhaXQgY2FjaGVzLmtleXMoKSkKICAgICAgaWYgKGtleSAhPT0gQ0FDSEUpIGF3YWl0IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgIGF3YWl0IHNlbGYuY2xpZW50cy5jbGFpbSgpOwogIH0pKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBldmVudCA9PiB7CiAgY29uc3QgcmVxID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICBjb25zdCB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGNvbnN0IGlzRm9udCA9IHVybC5ob3N0bmFtZSA9PT0gJ2ZvbnRzLmdvb2dsZWFwaXMuY29tJyB8fCB1cmwuaG9zdG5hbWUgPT09ICdmb250cy5nc3RhdGljLmNvbSc7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luICYmICFpc0ZvbnQpIHJldHVybjsgLy8gbGl2ZSBkYXRhOiBuZXR3b3JrIG9ubHkKICBldmVudC5yZXNwb25kV2l0aCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBjb25zdCBjYWNoZWQgPSBhd2FpdCBjYWNoZS5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB9KTsKICAgIGNvbnN0IG5ldHdvcmsgPSBmZXRjaChyZXEpLnRoZW4ocmVzID0+IHsKICAgICAgaWYgKHJlcyAmJiAocmVzLm9rIHx8IHJlcy50eXBlID09PSAnb3BhcXVlJykpIGNhY2hlLnB1dChyZXEsIHJlcy5jbG9uZSgpKTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pLmNhdGNoKCgpID0+IG51bGwpOwogICAgaWYgKGNhY2hlZCkgewogICAgICBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaCgoKSA9PiB7fSkpOwogICAgICByZXR1cm4gY2FjaGVkOwogICAgfQogICAgY29uc3QgZnJlc2ggPSBhd2FpdCBuZXR3b3JrOwogICAgaWYgKGZyZXNoKSByZXR1cm4gZnJlc2g7CiAgICBpZiAocmVxLm1vZGUgPT09ICduYXZpZ2F0ZScpIHsKICAgICAgY29uc3Qgc2hlbGwgPSBhd2FpdCBjYWNoZS5tYXRjaChuZXcgVVJMKCdpbmRleC5odG1sJywgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpKTsKICAgICAgaWYgKHNoZWxsKSByZXR1cm4gc2hlbGw7CiAgICB9CiAgICByZXR1cm4gbmV3IFJlc3BvbnNlKCdPZmZsaW5lJywgeyBzdGF0dXM6IDUwMywgc3RhdHVzVGV4dDogJ09mZmxpbmUnIH0pOwogIH0pKCkpOwp9KTsK',undefined]]){
+ for(const [url,opts] of [['sw.js',undefined],['data:application/javascript;base64,J3VzZSBzdHJpY3QnOwovKiBUaWduZXMgRXhwbG9yZXIgb2ZmbGluZSBzaGVsbC4KICAgRm9yIGZ1bGwgb2ZmbGluZSBjb250cm9sIHRoaXMgZmlsZSBtdXN0IHNpdCBuZXh0IHRvIGluZGV4Lmh0bWwgYXMgc3cuanMKICAgKGEgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyB1bmRlciBpdHMgb3duIHBhdGgpLiBUaGUgYXBwCiAgIGFsc28gdHJpZXMgYXNzZXRzL3N3LmpzLCB3aGljaCBjYW4gYXQgbGVhc3QgY2FjaGUgdGhlIG1hcCBpbWFnZXMuCiAgIFNhbWUtb3JpZ2luIEdFVHMgYXJlIGNhY2hlLWZpcnN0IHdpdGggYSBiYWNrZ3JvdW5kIHJlZnJlc2g7IG5hdmlnYXRpb25zCiAgIGZhbGwgYmFjayB0byB0aGUgY2FjaGVkIHBhZ2UuIExpdmUgZGF0YSAoc3RhdHVzLCB3ZWF0aGVyLCBmcmllbmRzKSBpcwogICBuZXZlciBjYWNoZWQgaGVyZSDigJQgdGhlIHBhZ2Uga2VlcHMgaXRzIG93biBkYXRlZCBzbmFwc2hvdC4gKi8KY29uc3QgQ0FDSEUgPSAndGlnbmVzLWV4cGxvcmVyLXYyJzsKY29uc3QgQ09SRSA9IFsnLi8nLCAnaW5kZXguaHRtbCcsICdhc3NldHMvcGFub3JhbWEuanBnJywgJ2Fzc2V0cy90ZXJyYWluLmpwZycsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsICdhc3NldHMvYXBwbGUtdG91Y2gtaWNvbi5wbmcnLAogICdhc3NldHMvaWNvbi0xOTIucG5nJywgJ2Fzc2V0cy9pY29uLTUxMi5wbmcnLCAnYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyddOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBhd2FpdCBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAodXJsID0+CiAgICAgIGNhY2hlLmFkZChuZXcgUmVxdWVzdChuZXcgVVJMKHVybCwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLCB7IGNhY2hlOiAncmVsb2FkJyB9KSkpKTsKICAgIGF3YWl0IHNlbGYuc2tpcFdhaXRpbmcoKTsKICB9KSgpKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgZm9yIChjb25zdCBrZXkgb2YgYXdhaXQgY2FjaGVzLmtleXMoKSkKICAgICAgaWYgKGtleSAhPT0gQ0FDSEUpIGF3YWl0IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgIGF3YWl0IHNlbGYuY2xpZW50cy5jbGFpbSgpOwogIH0pKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBldmVudCA9PiB7CiAgY29uc3QgcmVxID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICBjb25zdCB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGNvbnN0IGlzRm9udCA9IHVybC5ob3N0bmFtZSA9PT0gJ2ZvbnRzLmdvb2dsZWFwaXMuY29tJyB8fCB1cmwuaG9zdG5hbWUgPT09ICdmb250cy5nc3RhdGljLmNvbSc7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luICYmICFpc0ZvbnQpIHJldHVybjsgLy8gbGl2ZSBkYXRhOiBuZXR3b3JrIG9ubHkKICBldmVudC5yZXNwb25kV2l0aCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBjb25zdCBjYWNoZWQgPSBhd2FpdCBjYWNoZS5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB9KTsKICAgIGNvbnN0IG5ldHdvcmsgPSBmZXRjaChyZXEpLnRoZW4ocmVzID0+IHsKICAgICAgaWYgKHJlcyAmJiAocmVzLm9rIHx8IHJlcy50eXBlID09PSAnb3BhcXVlJykpIGNhY2hlLnB1dChyZXEsIHJlcy5jbG9uZSgpKTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pLmNhdGNoKCgpID0+IG51bGwpOwogICAgaWYgKGNhY2hlZCkgewogICAgICBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaCgoKSA9PiB7fSkpOwogICAgICByZXR1cm4gY2FjaGVkOwogICAgfQogICAgY29uc3QgZnJlc2ggPSBhd2FpdCBuZXR3b3JrOwogICAgaWYgKGZyZXNoKSByZXR1cm4gZnJlc2g7CiAgICBpZiAocmVxLm1vZGUgPT09ICduYXZpZ2F0ZScpIHsKICAgICAgY29uc3Qgc2hlbGwgPSBhd2FpdCBjYWNoZS5tYXRjaChuZXcgVVJMKCdpbmRleC5odG1sJywgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpKTsKICAgICAgaWYgKHNoZWxsKSByZXR1cm4gc2hlbGw7CiAgICB9CiAgICByZXR1cm4gbmV3IFJlc3BvbnNlKCdPZmZsaW5lJywgeyBzdGF0dXM6IDUwMywgc3RhdHVzVGV4dDogJ09mZmxpbmUnIH0pOwogIH0pKCkpOwp9KTsK',{scope:'./'}],['data:application/javascript;base64,J3VzZSBzdHJpY3QnOwovKiBUaWduZXMgRXhwbG9yZXIgb2ZmbGluZSBzaGVsbC4KICAgRm9yIGZ1bGwgb2ZmbGluZSBjb250cm9sIHRoaXMgZmlsZSBtdXN0IHNpdCBuZXh0IHRvIGluZGV4Lmh0bWwgYXMgc3cuanMKICAgKGEgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyB1bmRlciBpdHMgb3duIHBhdGgpLiBUaGUgYXBwCiAgIGFsc28gdHJpZXMgYXNzZXRzL3N3LmpzLCB3aGljaCBjYW4gYXQgbGVhc3QgY2FjaGUgdGhlIG1hcCBpbWFnZXMuCiAgIFNhbWUtb3JpZ2luIEdFVHMgYXJlIGNhY2hlLWZpcnN0IHdpdGggYSBiYWNrZ3JvdW5kIHJlZnJlc2g7IG5hdmlnYXRpb25zCiAgIGZhbGwgYmFjayB0byB0aGUgY2FjaGVkIHBhZ2UuIExpdmUgZGF0YSAoc3RhdHVzLCB3ZWF0aGVyLCBmcmllbmRzKSBpcwogICBuZXZlciBjYWNoZWQgaGVyZSDigJQgdGhlIHBhZ2Uga2VlcHMgaXRzIG93biBkYXRlZCBzbmFwc2hvdC4gKi8KY29uc3QgQ0FDSEUgPSAndGlnbmVzLWV4cGxvcmVyLXYyJzsKY29uc3QgQ09SRSA9IFsnLi8nLCAnaW5kZXguaHRtbCcsICdhc3NldHMvcGFub3JhbWEuanBnJywgJ2Fzc2V0cy90ZXJyYWluLmpwZycsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsICdhc3NldHMvYXBwbGUtdG91Y2gtaWNvbi5wbmcnLAogICdhc3NldHMvaWNvbi0xOTIucG5nJywgJ2Fzc2V0cy9pY29uLTUxMi5wbmcnLCAnYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyddOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBhd2FpdCBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAodXJsID0+CiAgICAgIGNhY2hlLmFkZChuZXcgUmVxdWVzdChuZXcgVVJMKHVybCwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLCB7IGNhY2hlOiAncmVsb2FkJyB9KSkpKTsKICAgIGF3YWl0IHNlbGYuc2tpcFdhaXRpbmcoKTsKICB9KSgpKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgZm9yIChjb25zdCBrZXkgb2YgYXdhaXQgY2FjaGVzLmtleXMoKSkKICAgICAgaWYgKGtleSAhPT0gQ0FDSEUpIGF3YWl0IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgIGF3YWl0IHNlbGYuY2xpZW50cy5jbGFpbSgpOwogIH0pKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBldmVudCA9PiB7CiAgY29uc3QgcmVxID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICBjb25zdCB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGNvbnN0IGlzRm9udCA9IHVybC5ob3N0bmFtZSA9PT0gJ2ZvbnRzLmdvb2dsZWFwaXMuY29tJyB8fCB1cmwuaG9zdG5hbWUgPT09ICdmb250cy5nc3RhdGljLmNvbSc7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luICYmICFpc0ZvbnQpIHJldHVybjsgLy8gbGl2ZSBkYXRhOiBuZXR3b3JrIG9ubHkKICBldmVudC5yZXNwb25kV2l0aCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBjb25zdCBjYWNoZWQgPSBhd2FpdCBjYWNoZS5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB9KTsKICAgIGNvbnN0IG5ldHdvcmsgPSBmZXRjaChyZXEpLnRoZW4ocmVzID0+IHsKICAgICAgaWYgKHJlcyAmJiAocmVzLm9rIHx8IHJlcy50eXBlID09PSAnb3BhcXVlJykpIGNhY2hlLnB1dChyZXEsIHJlcy5jbG9uZSgpKTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pLmNhdGNoKCgpID0+IG51bGwpOwogICAgaWYgKGNhY2hlZCkgewogICAgICBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaCgoKSA9PiB7fSkpOwogICAgICByZXR1cm4gY2FjaGVkOwogICAgfQogICAgY29uc3QgZnJlc2ggPSBhd2FpdCBuZXR3b3JrOwogICAgaWYgKGZyZXNoKSByZXR1cm4gZnJlc2g7CiAgICBpZiAocmVxLm1vZGUgPT09ICduYXZpZ2F0ZScpIHsKICAgICAgY29uc3Qgc2hlbGwgPSBhd2FpdCBjYWNoZS5tYXRjaChuZXcgVVJMKCdpbmRleC5odG1sJywgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpKTsKICAgICAgaWYgKHNoZWxsKSByZXR1cm4gc2hlbGw7CiAgICB9CiAgICByZXR1cm4gbmV3IFJlc3BvbnNlKCdPZmZsaW5lJywgeyBzdGF0dXM6IDUwMywgc3RhdHVzVGV4dDogJ09mZmxpbmUnIH0pOwogIH0pKCkpOwp9KTsK',undefined]]){
   try{
    const reg=await navigator.serviceWorker.register(url,opts);
    swState=reg.scope.endsWith('/assets/')?'assets-only':'full';
