@@ -747,6 +747,32 @@ h1 em{font-style:normal;font-weight:480;color:#6485a4}
 #routeCard.collapsed{padding:11px 13px 11px}
 #routeCard.collapsed #routeActions{margin-top:8px}
 #routeCard.collapsed #routeSetBtn{min-height:40px;font-size:14px}
+/* Map first: a set/minimized route is just a circle on the side — tap it
+   to open the steps window. The step count and a progress arc stay
+   glanceable without covering the map. */
+#routeBubble{position:absolute;right:var(--gap);z-index:8;width:58px;height:58px;border-radius:50%;
+ bottom:calc(var(--gap) + 58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;
+ border:2.5px solid #fff;box-shadow:0 4px 16px #0b2a4f55;
+ background:conic-gradient(from -90deg,#0d914e calc(var(--p,0)*1%),#cc1e8a 0)}
+#routeBubble[hidden]{display:none}
+#routeBubble svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #0006)}
+#routeBubbleStep{font-size:12.5px;font-weight:800;line-height:1.15;text-shadow:0 1px 3px #0007;font-variant-numeric:tabular-nums}
+#routeBubble:active{transform:scale(.94)}
+#routeBubble.off{background:conic-gradient(from -90deg,#0d914e calc(var(--p,0)*1%),#d98a00 0)}
+#routeBubble.done{background:#0d914e}
+/* Map first: in full-screen mode the piste card floats over the map
+   instead of shrinking it; the map keeps the whole screen behind it. */
+#app.wide{grid-template-rows:minmax(0,1fr)}
+#app.wide #details:not([hidden]){position:fixed;left:var(--gap);right:auto;z-index:7;display:block;
+ bottom:calc(var(--gap) + 52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ width:min(404px,calc(100vw - 2*var(--gap)));max-height:min(46dvh,540px);overflow-y:auto;
+ border-radius:16px;padding:13px 15px 11px;background:#fffffff2;backdrop-filter:blur(10px)}
+#app.wide #chartPanel{border-left:0;padding-left:0}
+@media(max-width:800px){
+ #app.wide:has(#details:not([hidden])) #liveChip,#app.wide:has(#routeCard:not([hidden])) #liveChip{bottom:auto;
+  top:calc(var(--gap) + env(safe-area-inset-top,0px) + var(--btn) + 54px)}
+}
 .rstep .stepTag{display:inline-block;vertical-align:1px;margin-left:7px;font-size:10.5px;font-weight:750;letter-spacing:.3px;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:#cc1e8a;color:#fff}
 .rstep.next .stepTag{background:#e86814}
 .rstep.done{opacity:.55}
@@ -995,6 +1021,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id="todayChip" class="glass" hidden aria-label="Today on the mountain, open panel"><i class="wxDot" aria-hidden="true"></i><span></span></button>
 <button id="liveChip" class="glass" hidden aria-label="Live location status, open panel"><i class="liveDot" aria-hidden="true"></i><span></span></button>
 <div id="toast" hidden role="status"></div>
+<button id="routeBubble" hidden aria-label="Show route steps" title="Show route steps"><svg><use href="#routeIcon"/></svg><span id="routeBubbleStep"></span></button>
 <section id="poiCard" class="glass" hidden aria-label="Place">
 <h3><span id="poiTitle"></span><button class="x" id="poiClose" aria-label="Close place"><svg><use href="#close"/></svg></button></h3>
 <p id="poiMeta"></p>
@@ -1110,7 +1137,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p>Tap the target button or <b>Live</b> to put your GPS dot on the map, with the nearest piste. The panorama is schematic, so the dot is approximate there; in <b>Routes → Terrain</b> it sits on the geographic tracks. In <b>Live</b> you can also create a room and send its code to friends: everyone who joins with the code sees each other live, with no account. Sharing works only while the app is open on screen — iPhone blocks background location for web apps — so for always-on sharing with the screen closed, use Find My or WhatsApp live location alongside. For now, <b>Live</b> also has a temporary amber <b>debug simulation</b> (on by default): you plus three simulated friends appear on four high, far-apart mountain spots as if you were all in the same room, and every piste and lift counts as open, so the whole app can be tested from home; turn it off there to use real GPS and live openings.</p>
 <h3>Today, offline &amp; getting home</h3>
 <p>Tap <b>Today</b> for live lift and piste openings for the whole domain (closed pistes fade on the map and in the list; closed lifts turn red), closing times, and weather, wind and snow by sector. Restaurants, bars, toilets and drinking water from OpenStreetMap are off by default so they do not cover the map; turn them on under map layers if you want them, then tap an icon.</p>
-<p>Tap <b>Go to</b> to route from your GPS to a friend, a village, a lift station or the meeting point. Choose which piste colors are allowed (green, blue, red, black) at the top — lifts and short walks are always allowed. Zoom in and you can also tap a village label or a lift-station square directly on the map, as well as a friend or the meeting flag. The route warns if a lift on the way closes before you reach it. Tap <b>Set route</b> and the steps window shrinks to a strip so you can see the map: it follows you, shows the step you are on and what comes next, and announces each new step as you finish the previous one. The chevron minimizes or reopens the full steps any time; ✕ clears the route. Quick messages (“מחכה למעלה”, “יורד עכשיו”…) go to everyone in the room.</p>
+<p>Tap <b>Go to</b> to route from your GPS to a friend, a village, a lift station or the meeting point. Choose which piste colors are allowed (green, blue, red, black) at the top — lifts and short walks are always allowed. Zoom in and you can also tap a village label or a lift-station square directly on the map, as well as a friend or the meeting flag. The route warns if a lift on the way closes before you reach it. Tap <b>Set route</b> and the steps window shrinks to a small circle on the side of the map, showing the step you are on (for example 2/7) so the map stays clear: it follows you and announces each new step as you finish the previous one. Tap the circle to reopen the full steps window any time; the chevron in the window minimizes it back to the circle, and ✕ clears the route. Quick messages (“מחכה למעלה”, “יורד עכשיו”…) go to everyone in the room.</p>
 <p>For the mountain with no signal: open <b>Today → Download for offline</b> on Wi-Fi and keep the app on your home screen. The map, piste data, places and routing work offline; live openings, weather and friends need a connection, and the last downloaded status stays visible with its time.</p>
 <h3>Winter 2026/27 · Coverage</h3>
 <p>The <a href="https://en.tignes.net/skiing/ski-area/lifts-and-pistes-live-opening" target="_blank" rel="noopener">Tignes</a> and <a href="https://www.valdisere.com/en/val-disere-in-winter/skiing-winter-fun/ski-map/" target="_blank" rel="noopener">Val d’Isère</a> winter lists agree on 157 downhill entries. Select <b>Winter list only</b> under layers to limit the app to those runs. The list includes temporarily closed pistes.</p>
@@ -1272,7 +1299,7 @@ const dot=color=>'<i class="dot" style="--c:var(--'+color+')" aria-hidden="true"
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('œ','oe').replace(/[^a-z\d]/g,'');
 const fmt=n=>Math.round(n).toLocaleString('en-US'), m=n=>fmt(n)+' m';
 const deg=v=>(Math.atan(v)*180/Math.PI).toFixed(1)+'°', grade=v=>(v*100).toFixed(1)+'%';
-let selected=byId.get(34),visible=[...runs], shown=new Set(runs), unit='angle',color='All',sortKey='max100',asc=false,hover=null;
+let selected=null,visible=[...runs], shown=new Set(runs), unit='angle',color='All',sortKey='max100',asc=false,hover=null;
 const slope=v=>unit==='angle'?deg(v):grade(v);
 let elFor=new Map();
 for(const r of runs){
@@ -1480,7 +1507,7 @@ document.addEventListener('fullscreenchange',()=>{
  if(!document.fullscreenElement&&fsWanted&&$('app').classList.contains('wide')){fsWanted=false;setWide(false)}
 });
 const canvas=$('panorama'),ctx=canvas.getContext('2d'),img=$('art'),M=$('map');
-let W=0,H=0,dpr=1,cam={x:5785,y:1660,s:1},baseScale=.22,paint=0,anim=0,labels=[],atHome=true,dragging=false;
+let W=0,H=0,dpr=1,cam={x:5050,y:1500,s:1},baseScale=.22,paint=0,anim=0,labels=[],atHome=true,entryFraming=true,dragging=false;
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 /* Free pan/zoom: you may zoom out past the home framing and put the map
    where you like. The only limit keeps a good part of the map on screen,
@@ -1513,8 +1540,15 @@ function move(to,animate=true){
  }
  anim=requestAnimationFrame(tick)
 }
+/* Entry framing: the map fills the whole screen, zoomed into the
+   Tignes / Val Claret side (panorama height covers the viewport),
+   instead of the both-resorts strip with sky above and below. */
+function entryView(animate=false){
+ atHome=true;entryFraming=true;
+ move({x:5050,y:1500,s:Math.max(H/2547,baseScale)},animate)
+}
 function overview(animate=true){
- atHome=true;
+ atHome=true;entryFraming=false;
  let x=3875,y=Math.min(1660,600+(H/2-(H>500?78:57))/baseScale);
  move({x,y,s:baseScale},animate)
 }
@@ -1568,7 +1602,7 @@ function resize(){
  if(planning){setRouteView(false);return}
  baseScale=Math.min((W-(W<500?32:56))/6830,(H-(H>500?99:70))/2160);
  baseScale=Math.max(baseScale,W/7728);
- if(atHome)overview(false);
+ if(atHome){if(entryFraming)entryView(false);else overview(false)}
  else if((wt!==W||ht!==H)&&selected)focusRun(selected,false);
  else if((wt!==W||ht!==H)&&visible.length&&visible.length<runs.length)fitGroup(visible,false);
  else move({...cam,s:cam.s*Math.max(.79,Math.min(1.33,baseScale/prev))},false);
@@ -1825,6 +1859,7 @@ document.addEventListener('keydown',e=>{
  if(!$('layersBox').hidden)hideLayers();else if($('app').classList.contains('wide'))$('expandMap').click();else if(planning)$('openPlan').click();else deselect()
 });
 on('art','load',()=>schedule());
+setWide(true);
 updateList();updateDetails();resize();
 new ResizeObserver(resize).observe(M);
 new ResizeObserver(()=>{drawChart();schedule()}).observe($('details'));
@@ -2070,7 +2105,8 @@ function resetTrip(){
  $('planner').scrollTop=0;routeArea()
 }
 function switchTrip(){
- if($('app').classList.contains('wide')){fsWanted=false;setWide(false)}
+ const wasWide=$('app').classList.contains('wide');
+ if(wasWide){fsWanted=false;setWide(false)}
  setHover(null);hideLayers();cancelAnimationFrame(anim);$('q').blur();$('app').classList.remove('searching');
  planning=!planning;
  $('app').classList.toggle('routing',planning);
@@ -2081,13 +2117,14 @@ function switchTrip(){
  $('rail').hidden=planning;
  $('homeMap').title=planning?'View whole route':'Show all pistes';$('homeMap').setAttribute('aria-label',$('homeMap').title);
  if(planning){
-  oldState={cam:{...cam},atHome,sector:$('sector').value,baseScale};
+  oldState={cam:{...cam},atHome,entryFraming,wide:wasWide,sector:$('sector').value,baseScale};
   schematic=true;$('baseMap').textContent='Terrain';$('liftLayer').hidden=false;
   $('details').hidden=true;$('resortPick').hidden=true;$('hint').hidden=true;
   $('planner').scrollTop=0;optionsForArea();$('areaName').textContent=$('sector').value;
   solveTrip();resize()
  }else{
-  $('sector').value=oldState.sector;atHome=oldState.atHome;cam={...oldState.cam};baseScale=oldState.baseScale;$('liftLayer').hidden=false;
+  $('sector').value=oldState.sector;atHome=oldState.atHome;entryFraming=!!oldState.entryFraming;cam={...oldState.cam};baseScale=oldState.baseScale;$('liftLayer').hidden=false;
+  if(oldState.wide)setWide(true);
   updateList();updateDetails();resize();requestAnimationFrame(()=>reveal(selected))
  }
 }
@@ -4064,7 +4101,7 @@ function computeRoute(dest){
 }
 function renderRouteCard(){
  const card=exEl('routeCard');
- if(!currentRoute){card.hidden=true;return}
+ if(!currentRoute){hideRouteUI();return}
  const {dest,steps,totalSec,rerouted}=currentRoute;
  card.hidden=false;
  exEl('routeTitle').textContent='Route to '+dest.label;
@@ -4133,17 +4170,31 @@ function renderRouteCard(){
  applyRouteCardState();
  updateRouteProgress();
 }
-exEl('routeClose').addEventListener('click',()=>{currentRoute=null;exEl('routeCard').hidden=true;schedule()});
+exEl('routeClose').addEventListener('click',()=>{currentRoute=null;hideRouteUI();schedule()});
 /* ---------- set route: minimize to a navigation strip and track progress ----------
    The steps window collapses so the map stays visible; the strip shows the
    step you are on, what comes next, and time/distance left, updated from
    your GPS position projected onto the route. */
 const stepLabel=s=>s.kind==='walk'?'Walk / traverse':s.label;
 const stepKindText=s=>s.kind==='ski'?s.color+' piste':s.kind==='lift'?(s.down?'lift down':'lift'):'walk';
+function hideRouteUI(){exEl('routeCard').hidden=true;exEl('routeBubble').hidden=true}
 function applyRouteCardState(){
- const card=exEl('routeCard');
- if(!currentRoute){card.hidden=true;return}
- card.hidden=false;
+ const card=exEl('routeCard'),bubble=exEl('routeBubble');
+ if(!currentRoute){hideRouteUI();return}
+ /* Collapsed (route set or minimized) = only the side circle;
+    the steps window opens from it and covers nothing until tapped. */
+ card.hidden=!!currentRoute.collapsed;
+ bubble.hidden=!currentRoute.collapsed;
+ if(currentRoute.collapsed){
+  const prog=currentRoute.progress,total=currentRoute.steps.length;
+  const stepNo=prog?Math.min(prog.idx+1,total):1;
+  exEl('routeBubbleStep').textContent=prog&&prog.done?'★':stepNo+'/'+total;
+  bubble.classList.toggle('done',!!(prog&&prog.done));
+  bubble.classList.toggle('off',!!(prog&&prog.offRoute&&!prog.done));
+  bubble.style.setProperty('--p',prog?String(Math.round(clamp(prog.cum/(currentRoute.totalLen||1),0,1)*100)):'0');
+  bubble.setAttribute('aria-label','Show route to '+currentRoute.dest.label+' — step '+stepNo+' of '+total);
+  bubble.title=bubble.getAttribute('aria-label');
+ }
  card.classList.toggle('collapsed',!!currentRoute.collapsed);
  card.classList.toggle('active',!!currentRoute.active);
  const tg=exEl('routeToggle');
@@ -4171,6 +4222,7 @@ function updateRouteProgress(){
  const barEl=exEl('routeProgress').firstElementChild;
  const recalcBtn=exEl('routeRecalcBtn');
  if(!live.fix){
+  applyRouteCardState();
   nowEl.className='';mainEl.textContent='Waiting for GPS…';
   subEl.textContent=steps.length+' steps to '+dest.label;
   barEl.style.width='0%';recalcBtn.hidden=true;return;
@@ -4276,6 +4328,13 @@ exEl('routeToggle').addEventListener('click',()=>{
  currentRoute.collapsed=!currentRoute.collapsed;
  applyRouteCardState();
 });
+exEl('routeBubble').addEventListener('click',()=>{
+ if(!currentRoute)return;
+ currentRoute.collapsed=false;applyRouteCardState();
+ const idx=currentRoute.progress?currentRoute.progress.idx:0;
+ const row=exEl('routeSteps').children[idx];
+ if(row)row.scrollIntoView({block:'nearest'});
+});
 exEl('routeNow').addEventListener('click',()=>{
  if(currentRoute&&currentRoute.collapsed){
   currentRoute.collapsed=false;applyRouteCardState();
@@ -4287,7 +4346,7 @@ exEl('routeNow').addEventListener('click',()=>{
 exEl('routeSetBtn').addEventListener('click',()=>{
  if(!currentRoute)return;
  if(currentRoute.progress&&currentRoute.progress.done){
-  currentRoute=null;exEl('routeCard').hidden=true;schedule();return;
+  currentRoute=null;hideRouteUI();schedule();return;
  }
  currentRoute.active=!currentRoute.active;
  if(currentRoute.active){
