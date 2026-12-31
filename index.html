@@ -717,6 +717,53 @@ h1 em{font-style:normal;font-weight:480;color:#6485a4}
 .rstep .eta{flex:none;color:#456179;font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:2px}
 #routeWarn{margin-top:9px;background:#fff4df;color:#824800;border-radius:9px;padding:9px 11px;font-size:13px;line-height:1.5}
 #routeWarn.bad{background:#fde8ec;color:#8f1226}
+/* Route card: expandable steps, or a compact navigation strip once set */
+#routeCard{width:min(392px,calc(100% - 2*var(--gap)));left:calc(var(--rail) + var(--gap));z-index:8}
+#routeCard>*{flex:none}
+#routeCard>#routeSteps{flex:1 1 auto;min-height:0}
+#routeTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#routeToggle{margin-left:auto}
+#routeToggle svg{transition:transform .18s}
+#routeCard.collapsed #routeToggle svg{transform:rotate(180deg)}
+#routeCard .x{margin-left:0}
+#routeNow{margin-top:8px;background:#eef5ff;border-radius:11px;padding:9px 11px 10px;flex:none}
+#routeCard.collapsed #routeNow{cursor:pointer}
+#routeNowMain{font-size:14.5px;font-weight:700;letter-spacing:-.2px;line-height:1.35;color:#0b2f57}
+#routeNowMain .stepNo{color:#cc1e8a}
+#routeNowSub{font-size:12.5px;color:#456179;line-height:1.45;margin-top:2px}
+#routeNowSub b{color:#143350}
+#routeNow.off{background:#fff4df}
+#routeNow.off #routeNowMain{color:#824800}
+#routeNow.done{background:#e4f6ef}
+#routeNow.done #routeNowMain{color:#0b5c38}
+#routeProgress{height:6px;border-radius:4px;background:#d7e6f6;margin-top:8px;overflow:hidden}
+#routeProgress i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#065dca,#cc1e8a);transition:width .6s ease}
+#routeActions{display:flex;gap:8px;margin-top:10px;flex:none}
+#routeSetBtn{flex:1;background:#065dca;color:#fff;border-radius:11px;min-height:44px;font-size:15px;font-weight:700;padding:0 14px}
+#routeSetBtn:active{filter:brightness(.92)}
+#routeSetBtn.on{background:#0d914e}
+#routeRecalcBtn{background:#fff4df;color:#824800;border-radius:11px;min-height:44px;font-size:13.5px;font-weight:700;padding:0 13px}
+#routeCard.collapsed #routeMeta,#routeCard.collapsed .routeColors,#routeCard.collapsed #routeSteps,#routeCard.collapsed #routeWarn:not(.bad){display:none}
+#routeCard.collapsed{padding:11px 13px 11px}
+#routeCard.collapsed #routeActions{margin-top:8px}
+#routeCard.collapsed #routeSetBtn{min-height:40px;font-size:14px}
+.rstep .stepTag{display:inline-block;vertical-align:1px;margin-left:7px;font-size:10.5px;font-weight:750;letter-spacing:.3px;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:#cc1e8a;color:#fff}
+.rstep.next .stepTag{background:#e86814}
+.rstep.done{opacity:.55}
+.rstep.done .stepTag{background:#0d914e}
+.rstep.current{background:#fdf0f7;box-shadow:0 0 0 6px #fdf0f7;border-radius:4px}
+.rstep.current .what b{color:#8f125f}
+@media(prefers-reduced-motion:reduce){#routeProgress i,#routeToggle svg{transition:none}}
+#routeSteps{flex:1 1 auto}
+@media(max-width:800px) and (orientation:portrait){
+ /* bottom sheet on phones: expanded steps get real room, the collapsed
+    strip sits at the bottom and leaves the whole map visible */
+ #routeCard{position:fixed;left:10px;right:10px;width:auto;z-index:8;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 52px)}
+ #routeCard:not([hidden]){max-height:62dvh}
+ #routeCard.collapsed:not([hidden]){max-height:none}
+ #routeSteps{max-height:none}
+}
 #poiMeta{font-size:13px;color:#456179;margin-top:3px;line-height:1.5}
 #pisteLive{font-size:12.5px;font-weight:620;margin-top:8px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 #pisteLive .st{padding:3px 9px;border-radius:20px;color:#fff;background:#0d914e}
@@ -948,10 +995,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id="todayChip" class="glass" hidden aria-label="Today on the mountain, open panel"><i class="wxDot" aria-hidden="true"></i><span></span></button>
 <button id="liveChip" class="glass" hidden aria-label="Live location status, open panel"><i class="liveDot" aria-hidden="true"></i><span></span></button>
 <div id="toast" hidden role="status"></div>
-<section id="routeCard" class="glass" hidden aria-label="Route">
-<h3><span id="routeTitle"></span><button class="x" id="routeClose" aria-label="Close route"><svg><use href="#close"/></svg></button></h3>
-<p id="routeMeta"></p><div class="routeColors" data-route-colors role="group" aria-label="Piste colors allowed on this route"></div><div id="routeSteps"></div><p id="routeWarn" hidden></p>
-</section>
 <section id="poiCard" class="glass" hidden aria-label="Place">
 <h3><span id="poiTitle"></span><button class="x" id="poiClose" aria-label="Close place"><svg><use href="#close"/></svg></button></h3>
 <p id="poiMeta"></p>
@@ -961,6 +1004,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id="baseMap" class="planOnly glass floating">Terrain</button>
 <button id="fitTrip" class="planOnly glass floating" hidden>Whole route</button>
 <div id="routeScale" class="planOnly floating"></div>
+</section>
+<section id="routeCard" class="glass" hidden aria-label="Route">
+<h3><span id="routeTitle"></span><button class="x" id="routeToggle" aria-expanded="true" aria-label="Minimize route steps" title="Minimize route steps"><svg><use href="#down"/></svg></button><button class="x" id="routeClose" aria-label="Clear route" title="Clear route"><svg><use href="#close"/></svg></button></h3>
+<p id="routeMeta"></p>
+<div id="routeNow" title="Tap to show all steps"><div id="routeNowMain"></div><div id="routeNowSub"></div><div id="routeProgress" aria-hidden="true"><i></i></div></div>
+<div class="routeColors" data-route-colors role="group" aria-label="Piste colors allowed on this route"></div><div id="routeSteps"></div><p id="routeWarn" hidden></p>
+<div id="routeActions"><button id="routeSetBtn" aria-pressed="false">Set route</button><button id="routeRecalcBtn" hidden>Recalculate</button></div>
 </section>
 <aside id="details" class="glass" aria-label="Selected piste" aria-live="polite">
 <div class="cardHead"><div class="cardTitle"><div id="sub"></div><h2 id="title"></h2></div>
@@ -1060,7 +1110,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p>Tap the target button or <b>Live</b> to put your GPS dot on the map, with the nearest piste. The panorama is schematic, so the dot is approximate there; in <b>Routes → Terrain</b> it sits on the geographic tracks. In <b>Live</b> you can also create a room and send its code to friends: everyone who joins with the code sees each other live, with no account. Sharing works only while the app is open on screen — iPhone blocks background location for web apps — so for always-on sharing with the screen closed, use Find My or WhatsApp live location alongside. For now, <b>Live</b> also has a temporary amber <b>debug simulation</b> (on by default): you plus three simulated friends appear on four high, far-apart mountain spots as if you were all in the same room, and every piste and lift counts as open, so the whole app can be tested from home; turn it off there to use real GPS and live openings.</p>
 <h3>Today, offline &amp; getting home</h3>
 <p>Tap <b>Today</b> for live lift and piste openings for the whole domain (closed pistes fade on the map and in the list; closed lifts turn red), closing times, and weather, wind and snow by sector. Restaurants, bars, toilets and drinking water from OpenStreetMap are off by default so they do not cover the map; turn them on under map layers if you want them, then tap an icon.</p>
-<p>Tap <b>Go to</b> to route from your GPS to a friend, a village, a lift station or the meeting point. Choose which piste colors are allowed (green, blue, red, black) at the top — lifts and short walks are always allowed. Zoom in and you can also tap a village label or a lift-station square directly on the map, as well as a friend or the meeting flag. The route warns if a lift on the way closes before you reach it. Quick messages (“מחכה למעלה”, “יורד עכשיו”…) go to everyone in the room.</p>
+<p>Tap <b>Go to</b> to route from your GPS to a friend, a village, a lift station or the meeting point. Choose which piste colors are allowed (green, blue, red, black) at the top — lifts and short walks are always allowed. Zoom in and you can also tap a village label or a lift-station square directly on the map, as well as a friend or the meeting flag. The route warns if a lift on the way closes before you reach it. Tap <b>Set route</b> and the steps window shrinks to a strip so you can see the map: it follows you, shows the step you are on and what comes next, and announces each new step as you finish the previous one. The chevron minimizes or reopens the full steps any time; ✕ clears the route. Quick messages (“מחכה למעלה”, “יורד עכשיו”…) go to everyone in the room.</p>
 <p>For the mountain with no signal: open <b>Today → Download for offline</b> on Wi-Fi and keep the app on your home screen. The map, piste data, places and routing work offline; live openings, weather and friends need a connection, and the last downloaded status stays visible with its time.</p>
 <h3>Winter 2026/27 · Coverage</h3>
 <p>The <a href="https://en.tignes.net/skiing/ski-area/lifts-and-pistes-live-opening" target="_blank" rel="noopener">Tignes</a> and <a href="https://www.valdisere.com/en/val-disere-in-winter/skiing-winter-fun/ski-map/" target="_blank" rel="noopener">Val d’Isère</a> winter lists agree on 157 downhill entries. Select <b>Winter list only</b> under layers to limit the app to those runs. The list includes temporarily closed pistes.</p>
@@ -3989,14 +4039,19 @@ function computeRoute(dest){
   const alt=dijkstra(startGeo,dest.geo,lateLifts,allowed,dest.radius);
   if(alt){result=alt;steps=routeSteps(alt);rerouted=true}
  }
- currentRoute={dest,steps,totalSec:result.totalSec,rerouted,computedAt:Date.now(),animUntil:Date.now()+60000,allowedColors:[...allowed]};
+ /* Re-routing to the same destination object (color change, recalculate,
+    a friend who moved) keeps the set/minimized state and the view. */
+ const keepState=!!(currentRoute&&currentRoute.dest===dest);
+ currentRoute={dest,steps,totalSec:result.totalSec,rerouted,computedAt:Date.now(),animUntil:Date.now()+60000,allowedColors:[...allowed],
+  active:keepState&&currentRoute.active,collapsed:keepState&&currentRoute.collapsed,
+  progress:null,lastCum:0,prevStepIdx:null,arrivedNotified:false};
  renderRouteCard();
  exEl('liveSheet').open&&exEl('liveSheet').close();
  exEl('todaySheet').open&&exEl('todaySheet').close();
  exEl('goSheet').open&&exEl('goSheet').close();
  goPendingDest=null;goStationChoices=null;goMsgText='';
- /* frame the route */
- const pts=steps.flatMap(s=>s.pts);
+ /* frame the route (not when re-routing mid-navigation) */
+ const pts=keepState?[]:steps.flatMap(s=>s.pts);
  if(pts.length){
   const terrain=liveTerrainMode();
   const drawPts=terrain?pts:pts.map(p=>liveWarp(p));
@@ -4026,10 +4081,12 @@ function renderRouteCard(){
   const ic=document.createElement('i');
   ic.style.background=s.kind==='ski'?colors[s.color]||icons.ski[0]:icons[s.kind][0];
   ic.textContent=String(i+1);
+  row.dataset.index=String(i);
   const what=document.createElement('span');what.className='what';
   const b=document.createElement('b');
   b.textContent=s.kind==='walk'?'Walk / traverse':s.label;
-  what.append(b);
+  const tag=document.createElement('span');tag.className='stepTag';tag.hidden=true;
+  what.append(b,tag);
   const small=document.createElement('small');
   const bits=[];
   if(s.kind==='ski')bits.push(s.color+' piste · '+liveDistText(s.dist));
@@ -4073,14 +4130,200 @@ function renderRouteCard(){
  warnEl.hidden=!warns.length;
  warnEl.className=bad?'bad':'';
  warnEl.textContent=warns.join(' ');
+ applyRouteCardState();
+ updateRouteProgress();
 }
 exEl('routeClose').addEventListener('click',()=>{currentRoute=null;exEl('routeCard').hidden=true;schedule()});
+/* ---------- set route: minimize to a navigation strip and track progress ----------
+   The steps window collapses so the map stays visible; the strip shows the
+   step you are on, what comes next, and time/distance left, updated from
+   your GPS position projected onto the route. */
+const stepLabel=s=>s.kind==='walk'?'Walk / traverse':s.label;
+const stepKindText=s=>s.kind==='ski'?s.color+' piste':s.kind==='lift'?(s.down?'lift down':'lift'):'walk';
+function applyRouteCardState(){
+ const card=exEl('routeCard');
+ if(!currentRoute){card.hidden=true;return}
+ card.hidden=false;
+ card.classList.toggle('collapsed',!!currentRoute.collapsed);
+ card.classList.toggle('active',!!currentRoute.active);
+ const tg=exEl('routeToggle');
+ tg.setAttribute('aria-expanded',String(!currentRoute.collapsed));
+ tg.setAttribute('aria-label',currentRoute.collapsed?'Show route steps':'Minimize route steps');
+ tg.title=currentRoute.collapsed?'Show route steps':'Minimize route steps';
+ const setBtn=exEl('routeSetBtn');
+ setBtn.classList.toggle('on',!!currentRoute.active);
+ setBtn.setAttribute('aria-pressed',String(!!currentRoute.active));
+ setBtn.textContent=currentRoute.progress&&currentRoute.progress.done
+  ?'✓ Arrived at '+currentRoute.dest.label
+  :currentRoute.active?'✓ Route set — following you':'Set route';
+}
+function routeStepLens(steps){
+ return steps.map(s=>{
+  let len=0;const pts=s.pts||[];
+  for(let j=1;j<pts.length;j++)len+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1]);
+  return Math.max(len,s.dist||0,1);
+ });
+}
+function updateRouteProgress(){
+ if(!currentRoute)return;
+ const {dest,steps,totalSec}=currentRoute;
+ const nowEl=exEl('routeNow'),mainEl=exEl('routeNowMain'),subEl=exEl('routeNowSub');
+ const barEl=exEl('routeProgress').firstElementChild;
+ const recalcBtn=exEl('routeRecalcBtn');
+ if(!live.fix){
+  nowEl.className='';mainEl.textContent='Waiting for GPS…';
+  subEl.textContent=steps.length+' steps to '+dest.label;
+  barEl.style.width='0%';recalcBtn.hidden=true;return;
+ }
+ if(currentRoute._lensFor!==steps){
+  currentRoute._lensFor=steps;currentRoute.stepLens=routeStepLens(steps);
+  currentRoute.totalLen=currentRoute.stepLens.reduce((a,b)=>a+b,0);
+ }
+ const fix=live.fix.geo,lastCum=currentRoute.lastCum||0;
+ /* closest point on the route, never jumping back more than 180 m, and
+    preferring the earlier leg where the route crosses itself */
+ let best=null,cumBase=0;
+ steps.forEach((s,i)=>{
+  const pts=s.pts||[];let segCum=cumBase;
+  for(let j=1;j<pts.length;j++){
+   const ax=pts[j-1][0],ay=pts[j-1][1],bx=pts[j][0],by=pts[j][1];
+   const dx=bx-ax,dy=by-ay,segLen=Math.hypot(dx,dy);
+   const f=segLen?clamp(((fix[0]-ax)*dx+(fix[1]-ay)*dy)/(segLen*segLen),0,1):0;
+   const px=ax+dx*f,py=ay+dy*f;
+   const d=Math.hypot(fix[0]-px,fix[1]-py),cum=segCum+segLen*f;
+   if(cum>=lastCum-180&&(!best||d<best.d-2))
+    best={d,cum,idx:i,point:[px,py]};
+   segCum+=segLen;
+  }
+  cumBase+=currentRoute.stepLens[i];
+ });
+ if(!best)best={d:Infinity,cum:lastCum,idx:0,point:fix};
+ const offDist=best.d,offRoute=offDist>300;
+ /* off route: hold the last known progress instead of snapping to a far leg */
+ const cum=offRoute&&currentRoute.progress?currentRoute.progress.cum:best.cum;
+ const idx=offRoute&&currentRoute.progress?currentRoute.progress.idx:best.idx;
+ if(!offRoute)currentRoute.lastCum=Math.max(lastCum,cum-40);
+ const stepStart=currentRoute.stepLens.slice(0,idx).reduce((a,b)=>a+b,0);
+ const stepFrac=clamp((cum-stepStart)/currentRoute.stepLens[idx],0,1);
+ const s=steps[idx];
+ const elapsedSec=s.depart+stepFrac*Math.max(0,s.arrive-s.depart);
+ const remainingSec=Math.max(0,totalSec-elapsedSec);
+ const remainingDist=Math.max(0,currentRoute.totalLen-cum);
+ const done=remainingDist<80||Math.hypot(fix[0]-dest.geo[0],fix[1]-dest.geo[1])<110;
+ const prev=currentRoute.progress;
+ currentRoute.progress={idx,stepFrac,cum,offDist,offRoute,remainingSec,remainingDist,
+  point:best.point,done};
+ /* step finished -> announce the next one (only once the route is set) */
+ const prevIdx=currentRoute.prevStepIdx;
+ if(currentRoute.active&&prevIdx!=null&&idx>prevIdx&&!done){
+  const next=steps[idx+1];
+  exToast('<b>Step '+(idx+1)+' of '+steps.length+':</b> '+exEsc(stepLabel(s))+
+   (next?' · then '+exEsc(stepLabel(next)):' · last step to '+exEsc(dest.label)),false,6000);
+  if(navigator.vibrate)navigator.vibrate([70,50,70]);
+  if(!currentRoute.collapsed){
+   const row=exEl('routeSteps').children[idx];
+   if(row)row.scrollIntoView({block:'nearest'});
+  }
+ }
+ if(done&&currentRoute.active&&!currentRoute.arrivedNotified){
+  currentRoute.arrivedNotified=true;
+  exToast('★ <b>Arrived at '+exEsc(dest.label)+'</b>',false,7000);
+  if(navigator.vibrate)navigator.vibrate([90,60,90]);
+ }
+ currentRoute.prevStepIdx=idx;
+ /* compact strip text */
+ const minsLeft=Math.max(1,Math.round(remainingSec/60));
+ const arriveTxt=minsText(parisNow()+remainingSec/60);
+ nowEl.className=done?'done':offRoute?'off':'';
+ if(done){
+  mainEl.innerHTML='★ Arrived at '+exEsc(dest.label);
+  subEl.textContent='Route complete · tap ✕ to clear it';
+ }else if(offRoute){
+  mainEl.innerHTML='⚠ Off route by ~'+exEsc(liveDistText(offDist));
+  subEl.innerHTML='Step '+(idx+1)+' of '+steps.length+': <b>'+exEsc(stepLabel(s))+
+   '</b> · recalculate from here?';
+ }else{
+  const stepLeft=currentRoute.stepLens[idx]*(1-stepFrac);
+  mainEl.innerHTML='<span class="stepNo">Step '+(idx+1)+'/'+steps.length+'</span> · '+
+   exEsc(stepLabel(s))+' <small>('+exEsc(stepKindText(s))+')</small>';
+  const next=steps[idx+1];
+  subEl.innerHTML=(next
+    ?'Then <b>'+exEsc(stepLabel(next))+'</b> · '+exEsc(liveDistText(stepLeft))+' left on this step'
+    :'Last step · '+exEsc(liveDistText(stepLeft))+' to '+exEsc(dest.label))+
+   ' · <b>'+minsLeft+' min</b> left · arrive ~'+arriveTxt;
+ }
+ barEl.style.width=(done?100:clamp(cum/currentRoute.totalLen*100,0,100)).toFixed(1)+'%';
+ recalcBtn.hidden=!(offRoute&&!done);
+ /* step rows: done / you are here / next */
+ const rows=exEl('routeSteps').children;
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i],tag=row.querySelector('.stepTag'),ic=row.querySelector('i');
+  const state=done||i<idx?'done':i===idx?'current':i===idx+1?'next':'';
+  row.classList.toggle('done',state==='done');
+  row.classList.toggle('current',state==='current');
+  row.classList.toggle('next',state==='next');
+  if(tag){
+   tag.hidden=!state;
+   tag.textContent=state==='done'?'✓ done':state==='current'?'You are here':state==='next'?'Next':'';
+  }
+  if(ic)ic.textContent=state==='done'?'✓':String(i+1);
+ }
+ applyRouteCardState();
+ if(prev&&prev.idx!==idx)schedule();
+}
+exEl('routeToggle').addEventListener('click',()=>{
+ if(!currentRoute)return;
+ currentRoute.collapsed=!currentRoute.collapsed;
+ applyRouteCardState();
+});
+exEl('routeNow').addEventListener('click',()=>{
+ if(currentRoute&&currentRoute.collapsed){
+  currentRoute.collapsed=false;applyRouteCardState();
+  const idx=currentRoute.progress?currentRoute.progress.idx:0;
+  const row=exEl('routeSteps').children[idx];
+  if(row)row.scrollIntoView({block:'nearest'});
+ }
+});
+exEl('routeSetBtn').addEventListener('click',()=>{
+ if(!currentRoute)return;
+ if(currentRoute.progress&&currentRoute.progress.done){
+  currentRoute=null;exEl('routeCard').hidden=true;schedule();return;
+ }
+ currentRoute.active=!currentRoute.active;
+ if(currentRoute.active){
+  /* set = collapse to the strip, follow me, track the current step */
+  currentRoute.collapsed=true;
+  currentRoute.prevStepIdx=currentRoute.progress?currentRoute.progress.idx:null;
+  liveStartGps();liveSetFollow(true);
+  updateRouteProgress();
+  const p=currentRoute.progress,s=currentRoute.steps[p?p.idx:0];
+  exToast('Route set to <b>'+exEsc(currentRoute.dest.label)+'</b>'+
+   (s?' · step '+((p?p.idx:0)+1)+': '+exEsc(stepLabel(s)):''),false,4500);
+  if(navigator.vibrate)navigator.vibrate(40);
+  startRouteAnim();
+ }else{
+  currentRoute.collapsed=false;
+  exToast('Route unset — steps shown again',false,3000);
+ }
+ applyRouteCardState();schedule();
+});
+exEl('routeRecalcBtn').addEventListener('click',()=>{
+ if(!currentRoute||!live.fix)return;
+ const dest=currentRoute.dest;
+ if(dest.kind==='friend'&&dest.friendId){
+  const fresh=live.members.get(dest.friendId);
+  if(fresh&&fresh.fix)dest.geo=fresh.fix.geo;
+ }
+ if(dest.kind==='meet'&&meetPoint)dest.geo=meetPoint.geo;
+ if(computeRoute(dest))exToast('Route recalculated from here',false,3500);
+});
+setInterval(()=>{if(currentRoute&&live.fix)updateRouteProgress()},2000);
 /* marching-ants animation while a fresh route is on screen (first minute;
    after that the bold static route stays, to save battery on the mountain) */
 let routeAnimId=0,routeAnimLast=0;
 function routeAnimTick(t){
  routeAnimId=0;
- if(!currentRoute||Date.now()>(currentRoute.animUntil||0))return;
+ if(!currentRoute||(!currentRoute.active&&Date.now()>(currentRoute.animUntil||0)))return;
  if(t-routeAnimLast>33){routeAnimLast=t;schedule()}
  routeAnimId=requestAnimationFrame(routeAnimTick);
 }
@@ -4110,20 +4353,27 @@ function drawRoute(){
   ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash([]);
   for(const {pts} of items){trace(pts);ctx.stroke()}
  }
- /* colored core per step kind: ski solid, lift dashed, walk dotted */
+ /* colored core per step kind: ski solid, lift dashed, walk dotted.
+    Finished steps fade to green-grey; the step you are on is thickest. */
+ const prog=currentRoute.progress;
+ const stateOf=i=>!prog?'':prog.done||i<prog.idx?'done':i===prog.idx?'current':i===prog.idx+1?'next':'';
  ctx.shadowColor='rgba(10,31,61,.45)';ctx.shadowBlur=6;
- for(const {s,pts} of items){
-  ctx.strokeStyle=core[s.kind]||core.ski;ctx.lineWidth=6.2;
+ for(const {s,i,pts} of items){
+  const st=stateOf(i);
+  ctx.globalAlpha=st==='done'?.55:1;
+  ctx.strokeStyle=st==='done'?'#4d8a68':core[s.kind]||core.ski;
+  ctx.lineWidth=st==='current'?8:st==='done'?4.6:6.2;
   ctx.setLineDash(s.kind==='lift'?[11,7]:s.kind==='walk'?[2.5,8]:[]);
   trace(pts);ctx.stroke();
  }
+ ctx.globalAlpha=1;
  ctx.shadowBlur=0;ctx.setLineDash([]);
- /* white marching ants flowing in the direction of travel */
+ /* white marching ants flowing in the direction of travel (not on done steps) */
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=2.4;
   ctx.setLineDash([7,13]);
   ctx.lineDashOffset=-(Date.now()/28)%20;
-  for(const {pts} of items){trace(pts);ctx.stroke()}
+  for(const {i,pts} of items){if(stateOf(i)==='done')continue;trace(pts);ctx.stroke()}
   ctx.setLineDash([]);ctx.lineDashOffset=0;
  }
  /* numbered badge at each step's midpoint, matching the route card */
@@ -4147,12 +4397,33 @@ function drawRoute(){
  ctx.textAlign='center';ctx.textBaseline='middle';
  for(const {s,i,pts} of items){
   const [x,y]=midPoint(pts);
-  if(x<-20||y<-20||x>W+20||y>H+20)continue;
-  ctx.beginPath();ctx.arc(x,y,10.5,0,7);
-  ctx.fillStyle=core[s.kind]||core.ski;ctx.fill();
+  if(x<-24||y<-24||x>W+24||y>H+24)continue;
+  const st=stateOf(i);
+  if(st==='current'){
+   /* pulsing ring on the step you are on */
+   const pulse=matchMedia('(prefers-reduced-motion: reduce)').matches?0
+    :2.2*Math.sin(Date.now()/320);
+   ctx.beginPath();ctx.arc(x,y,16.5+pulse,0,7);
+   ctx.lineWidth=3;ctx.strokeStyle='#cc1e8a';ctx.stroke();
+  }else if(st==='next'){
+   ctx.beginPath();ctx.arc(x,y,14.5,0,7);
+   ctx.lineWidth=2.6;ctx.strokeStyle='#f26d0d';ctx.stroke();
+  }
+  ctx.beginPath();ctx.arc(x,y,st==='current'?12.5:10.5,0,7);
+  ctx.fillStyle=st==='done'?'#0d914e':core[s.kind]||core.ski;ctx.fill();
   ctx.lineWidth=2.4;ctx.strokeStyle='#fff';ctx.stroke();
-  ctx.fillStyle='#fff';ctx.font='760 11px Inter, Arial';
-  ctx.fillText(String(i+1),x,y+.5);
+  ctx.fillStyle='#fff';ctx.font='760 '+(st==='current'?12.5:11)+'px Inter, Arial';
+  ctx.fillText(st==='done'?'✓':String(i+1),x,y+.5);
+ }
+ /* snapped "you are here on the route" ring */
+ if(prog&&!prog.done&&prog.point&&!prog.offRoute){
+  const pt=screen(terrain?prog.point:liveWarp(prog.point));
+  if(pt[0]>-30&&pt[1]>-30&&pt[0]<W+30&&pt[1]<H+30){
+   ctx.beginPath();ctx.arc(pt[0],pt[1],11,0,7);
+   ctx.lineWidth=3.4;ctx.strokeStyle='#cc1e8a';ctx.stroke();
+   ctx.beginPath();ctx.arc(pt[0],pt[1],11,0,7);
+   ctx.lineWidth=1.4;ctx.strokeStyle='#fff';ctx.stroke();
+  }
  }
  /* destination star */
  const lastPts=items[items.length-1].pts,end=lastPts[lastPts.length-1];
@@ -4716,7 +4987,20 @@ new MutationObserver(()=>applyListStatus()).observe(exEl('list'),{childList:true
 setInterval(()=>{
  updatePisteLive(false);
  if(pendingRoute&&live.fix){const d=pendingRoute;pendingRoute=null;computeRoute(d)}
- if(currentRoute&&Date.now()-currentRoute.computedAt>60000&&live.fix){
+ if(currentRoute&&live.fix&&currentRoute.active){
+  /* A set route tracks progress on the original steps; only re-route if
+     the destination itself (friend / meeting point) moved a long way. */
+  const dest=currentRoute.dest;let freshGeo=null;
+  if(dest.kind==='friend'&&dest.friendId){
+   const fresh=live.members.get(dest.friendId);
+   if(fresh&&fresh.fix)freshGeo=fresh.fix.geo;
+  }
+  if(dest.kind==='meet'&&meetPoint)freshGeo=meetPoint.geo;
+  if(freshGeo&&Math.hypot(freshGeo[0]-dest.geo[0],freshGeo[1]-dest.geo[1])>350){
+   dest.geo=freshGeo;
+   if(computeRoute(dest))exToast('Destination moved — route updated',false,4000);
+  }
+ }else if(currentRoute&&Date.now()-currentRoute.computedAt>60000&&live.fix){
   /* keep ETA honest as you (and a friend destination) move */
   const dest={...currentRoute.dest};
   if(dest.kind==='friend'&&dest.friendId){
@@ -4727,7 +5011,9 @@ setInterval(()=>{
   const result=dijkstra(live.fix.geo,dest.geo,null,allowedRouteColors,dest.radius);
   currentRoute.computedAt=Date.now();
   if(result){currentRoute.dest=dest;currentRoute.steps=routeSteps(result);
-   currentRoute.totalSec=result.totalSec;renderRouteCard();schedule()}
+   currentRoute.totalSec=result.totalSec;currentRoute.progress=null;
+   currentRoute.lastCum=0;currentRoute.prevStepIdx=null;
+   renderRouteCard();schedule()}
  }
 },4000);
 setInterval(()=>{
