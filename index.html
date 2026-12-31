@@ -700,7 +700,9 @@ h1 em{font-style:normal;font-weight:480;color:#6485a4}
 #routeCard .x:hover,#poiCard .x:hover{background:#eef4f9}
 #routeMeta{font-size:13px;color:#456179;margin-top:3px;line-height:1.5}
 #routeMeta b{color:#143350}
-#routeSteps{margin-top:9px;max-height:32dvh;overflow-y:auto;overscroll-behavior:contain}
+#routeSteps{margin-top:9px;max-height:32dvh;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#routeCard:not([hidden]){display:flex;flex-direction:column;max-height:calc(100% - 72px)}
+#routeCard h3,#routeMeta,#routeCard .routeColors,#routeWarn{flex:none}
 .rstep{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-top:1px solid #e7edf3;font-size:13.5px;line-height:1.4}
 .rstep i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11.5px;font-weight:720;margin-top:1px}
 .rstep .what{flex:1;min-width:0}
@@ -759,6 +761,31 @@ h1 em{font-style:normal;font-weight:480;color:#6485a4}
 .destBtn{background:#eef4f9;color:#143350;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:650;min-height:44px;display:flex;align-items:center;gap:7px}
 .destBtn.home{background:#065dca;color:#fff}
 .destBtn:active{filter:brightness(.94)}
+.destBtn:disabled{opacity:.5}
+.destBtn .sub{font-size:12px;font-weight:560;color:#5e7184}
+.destBtn.home .sub{color:#cfe5ff}
+.destBtn .avatarDot{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:11.5px;font-weight:720}
+#goBtn{display:flex;align-items:center;gap:6px;justify-content:center;min-height:var(--btn);color:#fff;background:#065dca;font-size:13.5px;font-weight:680;border-radius:12px;padding:0 14px;box-shadow:0 3px 12px #0b2a4f33}
+#goBtn svg{width:18px;height:18px}
+#openPlan{background:#fff;color:#065dca}
+#openPlan[aria-pressed=true]{background:#e8f2ff;color:#0054bf}
+.routeColors{display:flex;gap:6px;margin-top:4px}
+.routeColors button{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;flex:1;min-height:40px;border-radius:10px;font-weight:620;background:white;border:1px solid #d6e1ec;color:#8a9aab}
+.routeColors button i{width:13px;height:13px;border-radius:50%;background:var(--leg);flex:none;opacity:.35}
+.routeColors [aria-pressed=true]{color:#152941;border-color:color-mix(in srgb,var(--leg) 55%,white);background:color-mix(in srgb,var(--leg) 9%,white)}
+.routeColors [aria-pressed=true] i{opacity:1;box-shadow:inset 0 0 0 2px #ffffffcc}
+#routeCard .routeColors{margin-top:9px}
+#routeCard .routeColors button{min-height:34px;font-size:12.5px}
+.destGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.destGrid .destBtn{justify-content:flex-start;text-align:left;min-width:0}
+.destGrid .destBtn span{min-width:0}
+#goMsg{background:#fff4df;color:#824800;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5;margin-top:12px}
+#goPending{margin-top:10px}
+#goPending .destBtn{width:100%;justify-content:center}
+#goStationRow{display:flex;gap:8px;margin-top:4px}
+#goStation{flex:1;min-width:0;height:44px;border:1px solid #dae3eb;border-radius:10px;padding:0 10px;font-size:15px;background:#f6f9fc;color:var(--ink)}
+@media(max-width:560px){#guide{display:none}#todayBtn .btnText{display:none}#todayBtn{padding:0 10px}#openPlan{min-width:0;padding:0 9px}#goBtn{padding:0 11px}#liveBtn{padding:0 9px}#mapActions{gap:6px}}
+@media(max-width:380px){#openPlan .btnText{display:none}#goBtn{padding:0 9px}}
 .member .msg{color:#0b3d91;font-weight:650}
 #offlineBox{background:#f2f7fc;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:#33475e}
 #offlineBox b{color:#143350}
@@ -896,8 +923,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label class="browseOnly"><input type="checkbox" id="winterOnly">Winter list only</label>
 <label class="planOnly"><input type="checkbox" id="otherPistes" checked>Other pistes</label>
 <label><input type="checkbox" id="showStatus" checked>Live open / closed</label>
-<label><input type="checkbox" id="showEat" checked>Restaurants &amp; bars</label>
-<label><input type="checkbox" id="showWc" checked>Toilets &amp; water</label>
+<label><input type="checkbox" id="showEat">Restaurants &amp; bars</label>
+<label><input type="checkbox" id="showWc">Toilets &amp; water</label>
 </div>
 <div class="floating zooms">
 <button id="homeMap" class="glass icon" title="Show all pistes" aria-label="Show all pistes"><svg><use href="#home"/></svg></button>
@@ -907,16 +934,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="mapActions" class="floating">
 <button class="glass icon" id="gpsBtn" title="Show my location" aria-label="Show my location" aria-pressed="false"><svg><use href="#target"/></svg></button>
 <button class="glass icon" id="guide" title="How to use the map" aria-label="Map guide and data sources"><svg><use href="#info"/></svg></button>
-<button class="glass" id="todayBtn" aria-label="Today: live openings and weather" title="Today: live openings and weather"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Today</button>
+<button class="glass" id="todayBtn" aria-label="Today: live openings and weather" title="Today: live openings and weather"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="btnText">Today</span></button>
 <button class="glass" id="liveBtn" aria-label="Live location and friends"><span class="liveDot" aria-hidden="true"></span><svg><use href="#people"/></svg>Live<span class="liveCount" aria-hidden="true"></span></button>
-<button id="openPlan" aria-pressed="false" aria-label="Find the longest route without lifts"><svg><use href="#routeIcon"/></svg>Routes</button>
+<button id="openPlan" aria-pressed="false" aria-label="Find the longest route without lifts"><svg><use href="#routeIcon"/></svg><span class="btnText">Routes</span></button>
+<button id="goBtn" aria-label="Go to a friend, village or lift station" title="Go to a friend, village or lift station"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 21l-7-4-7 4Z"/></svg>Go to</button>
 </div>
 <button id="todayChip" class="glass" hidden aria-label="Today on the mountain, open panel"><i class="wxDot" aria-hidden="true"></i><span></span></button>
 <button id="liveChip" class="glass" hidden aria-label="Live location status, open panel"><i class="liveDot" aria-hidden="true"></i><span></span></button>
 <div id="toast" hidden role="status"></div>
 <section id="routeCard" class="glass" hidden aria-label="Route">
 <h3><span id="routeTitle"></span><button class="x" id="routeClose" aria-label="Close route"><svg><use href="#close"/></svg></button></h3>
-<p id="routeMeta"></p><div id="routeSteps"></div><p id="routeWarn" hidden></p>
+<p id="routeMeta"></p><div class="routeColors" data-route-colors role="group" aria-label="Piste colors allowed on this route"></div><div id="routeSteps"></div><p id="routeWarn" hidden></p>
 </section>
 <section id="poiCard" class="glass" hidden aria-label="Place">
 <h3><span id="poiTitle"></span><button class="x" id="poiClose" aria-label="Close place"><svg><use href="#close"/></svg></button></h3>
@@ -1025,8 +1053,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <h3>Live location &amp; friends</h3>
 <p>Tap the target button or <b>Live</b> to put your GPS dot on the map, with the nearest piste. The panorama is schematic, so the dot is approximate there; in <b>Routes → Terrain</b> it sits on the geographic tracks. In <b>Live</b> you can also create a room and send its code to friends: everyone who joins with the code sees each other live, with no account. Sharing works only while the app is open on screen — iPhone blocks background location for web apps — so for always-on sharing with the screen closed, use Find My or WhatsApp live location alongside. For now, <b>Live</b> also has a temporary amber <b>debug location</b> (on by default) that puts each person on one of three fake mountain spots instead of real GPS, so the room can be tested from home; turn it off there to use real GPS.</p>
 <h3>Today, offline &amp; getting home</h3>
-<p>Tap <b>Today</b> for live lift and piste openings for the whole domain (closed pistes fade on the map and in the list; closed lifts turn red), closing times, and weather, wind and snow by sector. Restaurants, bars, toilets and drinking water from OpenStreetMap are on the map — tap an icon; toggle them under map layers.</p>
-<p>In <b>Live</b>, <b>Route home / to a friend</b> builds a piste-and-lift route from your GPS to Val Claret, another village, a friend or a shared meeting point, and warns if a lift on the way closes before you reach it. Quick messages (“מחכה למעלה”, “יורד עכשיו”…) go to everyone in the room.</p>
+<p>Tap <b>Today</b> for live lift and piste openings for the whole domain (closed pistes fade on the map and in the list; closed lifts turn red), closing times, and weather, wind and snow by sector. Restaurants, bars, toilets and drinking water from OpenStreetMap are off by default so they do not cover the map; turn them on under map layers if you want them, then tap an icon.</p>
+<p>Tap <b>Go to</b> to route from your GPS to a friend, a village, a lift station or the meeting point. Choose which piste colors are allowed (green, blue, red, black) at the top — lifts and short walks are always allowed. Zoom in and you can also tap a village label or a lift-station square directly on the map, as well as a friend or the meeting flag. The route warns if a lift on the way closes before you reach it. Quick messages (“מחכה למעלה”, “יורד עכשיו”…) go to everyone in the room.</p>
 <p>For the mountain with no signal: open <b>Today → Download for offline</b> on Wi-Fi and keep the app on your home screen. The map, piste data, places and routing work offline; live openings, weather and friends need a connection, and the last downloaded status stays visible with its time.</p>
 <h3>Winter 2026/27 · Coverage</h3>
 <p>The <a href="https://en.tignes.net/skiing/ski-area/lifts-and-pistes-live-opening" target="_blank" rel="noopener">Tignes</a> and <a href="https://www.valdisere.com/en/val-disere-in-winter/skiing-winter-fun/ski-map/" target="_blank" rel="noopener">Val d’Isère</a> winter lists agree on 157 downhill entries. Select <b>Winter list only</b> under layers to limit the app to those runs. The list includes temporarily closed pistes.</p>
@@ -1098,12 +1126,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <div class="liveRow" style="margin-top:10px"><button id="leaveRoom" class="liveGhost">Leave room</button></div>
   </div>
   <h3>Route home / to a friend</h3>
+  <div class="routeColors" data-route-colors role="group" aria-label="Piste colors allowed"></div>
+  <p class="liveNote" style="margin-top:6px">Piste colors allowed on the route. The <b>Go to</b> button on the map does the same thing in one tap.</p>
   <div id="destRow">
    <button class="destBtn home" data-dest="valclaret">⌂ Val Claret</button>
    <button class="destBtn" data-dest="lelac">Tignes Le Lac</button>
    <button class="destBtn" data-dest="valdisere">Val d’Isère</button>
    <button class="destBtn" data-dest="ladaille">La Daille</button>
    <button class="destBtn" data-dest="brevieres">Les Brévières</button>
+   <button class="destBtn" data-dest="tignes1800">Tignes 1800</button>
+   <button class="destBtn" data-dest="fornet">Le Fornet</button>
   </div>
   <div id="friendDestRow" class="quickRow"></div>
   <div class="liveRow" style="margin-top:10px">
@@ -1115,6 +1147,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   <p class="liveNote"><b>Screen closed?</b> iPhone blocks location for web apps in the background, so sharing pauses when you lock the phone or switch apps, and friends see “last seen … ago”. Keep the app open on screen to stay live (that is what “Keep screen on” is for). For always-on sharing with the screen closed, use Apple <b>Find My</b> or WhatsApp live location alongside this map.</p>
   <p class="liveNote"><b>Privacy.</b> Locations are encrypted with the room code and relayed through free public MQTT relays (HiveMQ / EMQX). Nothing is stored by this app; stopping GPS or leaving the room ends sharing. The code is the password — send it only to your group. While debug is on, only the fake mountain spot is shared, never your real location.</p>
+ </div>
+</dialog>
+<dialog id="goSheet" class="sheet" aria-labelledby="goTitle">
+ <div class="sheetTitle"><h2 id="goTitle">Go to…</h2><button class="icon" id="goClose" aria-label="Close go to"><svg><use href="#close"/></svg></button></div>
+ <div class="liveBody">
+  <p class="liveNote" style="margin:0">Route from your location to a friend, village or lift station. Zoom in and you can also tap a village label or a lift-station square directly on the map, as well as a friend or the meeting flag.</p>
+  <h3>Piste colors allowed</h3>
+  <div class="routeColors" data-route-colors role="group" aria-label="Piste colors allowed"></div>
+  <p class="liveNote" style="margin-top:6px">Lifts and short walks are always allowed. If there is no route with these colors, allow another color and try again.</p>
+  <div id="goMsg" hidden></div>
+  <div id="goPending" hidden></div>
+  <div id="goChoicesWrap" hidden>
+   <h3>Which lift station?</h3>
+   <div id="goChoices" class="destGrid"></div>
+  </div>
+  <h3>Friends</h3>
+  <div id="goFriends" class="destGrid"></div>
+  <p class="liveNote" id="goFriendsEmpty" hidden></p>
+  <h3>Villages</h3>
+  <div id="goVillages" class="destGrid"></div>
+  <h3>Lift station</h3>
+  <div id="goStationRow">
+   <select id="goStation" aria-label="Choose a lift station"></select>
+   <button id="goStationBtn" class="livePrimary">Route</button>
+  </div>
+  <h3>Meeting point</h3>
+  <div id="goMeet"></div>
  </div>
 </dialog>
 <dialog id="todaySheet" class="sheet" aria-labelledby="todayTitle">
@@ -1645,6 +1704,7 @@ function hit(x,y,touch){
 }
 function pointerPos(e){let b=canvas.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
 function preview(x,y){
+ if(typeof destHit==='function'&&destHit(x,y,false)){canvas.style.cursor='pointer';setHover(null);return}
  if(planning){canvas.style.cursor=routeHit(x,y,8)===null?'grab':'pointer';return}
  let r=hit(x,y,false);setHover(r);
  canvas.style.cursor=r?'pointer':'grab';
@@ -1957,7 +2017,7 @@ function switchTrip(){
  planning=!planning;
  $('app').classList.toggle('routing',planning);
  $('openPlan').setAttribute('aria-pressed',planning);
- $('openPlan').innerHTML=icon(planning?'listIcon':'routeIcon')+(planning?'Pistes':'Routes');
+ $('openPlan').innerHTML=icon(planning?'listIcon':'routeIcon')+'<span class="btnText">'+(planning?'Pistes':'Routes')+'</span>';
  $('openPlan').setAttribute('aria-label',planning?'Return to piste list':'Find the longest route without lifts');
  $('planner').hidden=!planning;
  $('rail').hidden=planning;
@@ -3411,7 +3471,7 @@ function drawPois(){
   return showEat&&(level>=1.45||p.cat==='eat'&&level>=1.45);
  }).sort((a,b)=>order[a.cat]-order[b.cat]);
  const placed=[];
- const spacing=level<1.6?42:25,iconR=level<1.6?6.5:10;
+ const spacing=level<1.6?46:34,iconR=level<1.6?6:8;
  for(const p of list){
   const pt=screen(terrain?poiGeo(p):poiPano(p));
   if(pt[0]<-16||pt[1]<-16||pt[0]>W+16||pt[1]>H+16)continue;
@@ -3445,7 +3505,7 @@ function showPoi(p){
  if(!btn){
   btn=document.createElement('button');btn.id='poiRoute';btn.className='livePrimary';
   btn.style.marginTop='10px';btn.textContent='Route here';
-  btn.addEventListener('click',()=>{if(selectedPoi)startRoute({label:selectedPoi.name||POI_STYLE[selectedPoi.cat].label,geo:poiGeo(selectedPoi)})});
+  btn.addEventListener('click',()=>{if(selectedPoi)startRoute({label:selectedPoi.name||POI_STYLE[selectedPoi.cat].label,geo:poiGeo(selectedPoi),radius:170,kind:'place'})});
   exEl('poiCard').append(btn);
  }
  schedule();
@@ -3461,6 +3521,7 @@ M.addEventListener('pointerup',e=>{
  if(moved>9||!poiScreen.length)return;
  const rect=canvas.getBoundingClientRect();
  const x=e.clientX-rect.left,y=e.clientY-rect.top;
+ if(typeof destHit==='function'&&destHit(x,y,e.pointerType!=='mouse'))return;
  let best=null,bd=22;
  for(const s of poiScreen){
   const d=Math.hypot(s.x-x,s.y-y);
@@ -3516,13 +3577,23 @@ function updatePisteLive(force){
    Lift endpoints come from the panorama lines warped back to geographic
    coordinates, so treat the result as a good estimate, not gospel. */
 const DESTS={
- valclaret:{label:'Val Claret',lat:45.4565,lon:6.9008},
- lelac:{label:'Tignes Le Lac',lat:45.4685,lon:6.9075},
- valdisere:{label:'Val d’Isère',lat:45.4485,lon:6.9805},
- ladaille:{label:'La Daille',lat:45.4605,lon:6.9645},
- brevieres:{label:'Les Brévières',lat:45.5065,lon:6.9205}};
+ valclaret:{label:'Val Claret',chip:'Val Claret',lat:45.4565,lon:6.9008,home:true},
+ lelac:{label:'Tignes Le Lac',chip:'Le Lac',lat:45.4685,lon:6.9075},
+ tignes1800:{label:'Tignes 1800',chip:'Tignes 1800',lat:45.4956,lon:6.9245},
+ brevieres:{label:'Les Brévières',chip:'Les Brévières',lat:45.5065,lon:6.9205},
+ valdisere:{label:'Val d’Isère',chip:'Val d’Isère',lat:45.4485,lon:6.9805},
+ ladaille:{label:'La Daille',chip:'La Daille',lat:45.4605,lon:6.9645},
+ fornet:{label:'Le Fornet',chip:'Le Fornet',lat:45.4425,lon:7.0175}};
+const villageDest=key=>{const d=DESTS[key];
+ return {label:d.label,geo:liveLambert(d.lat,d.lon),radius:320,kind:'village',key}};
 const DOWNLOAD_LIFTS=new Set([0,1,6,23,24,46,47,48,60,61,68]);
 let routeGraph=null,currentRoute=null,pendingRoute=null,meetPoint=null;
+/* Piste colors the user allows on a Go-to route (lifts/walks always OK). */
+const ROUTE_COLORS=['Green','Blue','Red','Black'];
+let allowedRouteColors=new Set(ROUTE_COLORS);
+let goPendingDest=null,goStationChoices=null,goMsgText='';
+const routeColorText=()=>allowedRouteColors.size===ROUTE_COLORS.length
+ ?'all piste colors':ROUTE_COLORS.filter(c=>allowedRouteColors.has(c)).join(' / ')+' only';
 function panoToGeo(p){
  liveBuildMap();
  const near=liveCtrl.map(c=>({c,d2:(c.pano[0]-p[0])**2+(c.pano[1]-p[1])**2}))
@@ -3635,8 +3706,8 @@ function buildRouteGraph(){
    }
    cands.sort((a,b)=>a[0]-b[0]);
    for(const [d,k] of cands.slice(0,60)){
-    if(toLift)add(k,fromNode,d/2.4+40,'walk','',{dist:d,liftId:l.id});
-    else add(fromNode,k,d/3+15,'walk','',{dist:d,liftId:l.id});
+    if(toLift)add(k,fromNode,d/1.3+45,'walk','',{dist:d,liftId:l.id});
+    else add(fromNode,k,d/1.5+20,'walk','',{dist:d,liftId:l.id});
    }
   };
   connect(bn,bottom,true);
@@ -3646,7 +3717,7 @@ function buildRouteGraph(){
  routeGraph={adj,nodePt,liftEnds};
  return routeGraph;
 }
-function dijkstra(startGeo,destGeo,excludeLifts){
+function dijkstra(startGeo,destGeo,excludeLifts,allowedColors,destRadius){
  const {adj,nodePt}=buildRouteGraph();
  const dist=new Map(),prev=new Map(),pq=[];
  const push=(d,k)=>{pq.push([d,k]);let i=pq.length-1;
@@ -3662,7 +3733,7 @@ function dijkstra(startGeo,destGeo,excludeLifts){
  const startEdges=[];
  for(const [k,p] of nodePt){
   const d=Math.hypot(p[0]-startGeo[0],p[1]-startGeo[1]);
-  if(d<700)startEdges.push({to:k,cost:d/2.6+20,kind:'walk',label:'',dist:d});
+  if(d<700)startEdges.push({to:k,cost:d/1.25+30,kind:'walk',label:'',dist:d});
  }
  if(!startEdges.length){
   let best=null;
@@ -3671,7 +3742,7 @@ function dijkstra(startGeo,destGeo,excludeLifts){
    const d=Math.hypot(p[0]-startGeo[0],p[1]-startGeo[1]);
    if(!best||d<best.d)best={d,k};
   }
-  if(best)startEdges.push({to:best.k,cost:best.d/2.6+20,kind:'walk',label:'',dist:best.d});
+  if(best)startEdges.push({to:best.k,cost:best.d/1.25+30,kind:'walk',label:'',dist:best.d});
  }
  adj.set(START,startEdges);
  dist.set(START,0);push(0,START);
@@ -3680,8 +3751,9 @@ function dijkstra(startGeo,destGeo,excludeLifts){
   const [du,u]=pop();
   if(du>dist.get(u))continue;
   const p=nodePt.get(u);
-  if(p&&Math.hypot(p[0]-destGeo[0],p[1]-destGeo[1])<320){goal=u;break}
+  if(p&&Math.hypot(p[0]-destGeo[0],p[1]-destGeo[1])<(destRadius||320)){goal=u;break}
   for(const e of adj.get(u)||[]){
+   if(e.kind==='ski'&&allowedColors&&!allowedColors.has(e.color))continue;
    if(e.kind==='lift'){
     if(excludeLifts&&excludeLifts.has(e.liftId))continue;
     const st=exStatus.liftById.get(e.liftId);
@@ -3698,7 +3770,9 @@ function dijkstra(startGeo,destGeo,excludeLifts){
  const edges=[];let u=goal;
  while(u!==START){const pr=prev.get(u);edges.push({...pr.edge,fromNode:pr.from,toNode:u});u=pr.from}
  edges.reverse();
- return {edges,totalSec:dist.get(goal),goal};
+ const goalPt=nodePt.get(goal);
+ const finalDist=goalPt?Math.hypot(goalPt[0]-destGeo[0],goalPt[1]-destGeo[1]):0;
+ return {edges,totalSec:dist.get(goal)+finalDist/1.25,goal,goalPt,finalDist,destGeo};
 }
 function routeSteps(result){
  const {nodePt}=buildRouteGraph();
@@ -3729,24 +3803,39 @@ function routeSteps(result){
   if(s.kind==='walk'&&s.dist<60&&merged.length)continue;
   merged.push(s);
  }
+ if(result.finalDist>110&&result.goalPt)
+  merged.push({kind:'walk',label:'',dist:result.finalDist,
+   depart:t,arrive:t+result.finalDist/1.25,pts:[result.goalPt,result.destGeo]});
  return merged;
 }
 function startRoute(dest){
+ goPendingDest=null;goStationChoices=null;goMsgText='';
  if(!live.fix){
   pendingRoute=dest;
   liveStartGps();liveSetFollow(true);
   exToast('Waiting for GPS, then routing to <b>'+exEsc(dest.label)+'</b>…');
   if(exEl('liveSheet').open)exEl('liveSheet').close();
+  if(exEl('goSheet').open)exEl('goSheet').close();
   return;
  }
  computeRoute(dest);
 }
 function computeRoute(dest){
  const startGeo=live.fix.geo;
- let result=dijkstra(startGeo,dest.geo,null);
+ const allowed=new Set(allowedRouteColors);
+ let result=dijkstra(startGeo,dest.geo,null,allowed,dest.radius);
  if(!result){
+  /* A route exists, just not on the chosen colors: keep the choice,
+     reopen Go to so another color can be allowed and retried. */
+  if(allowed.size<ROUTE_COLORS.length&&dijkstra(startGeo,dest.geo,null,null,dest.radius)){
+   goPendingDest=dest;goStationChoices=null;
+   goMsgText='No route to '+dest.label+' using '+routeColorText()+
+    '. Allow another piste color above, then tap “Route to '+dest.label+'”.';
+   openGoSheet();
+   return false;
+  }
   exToast('No piste/lift route found to '+exEsc(dest.label)+' from here. Check signs and lift status.',true,6000);
-  return;
+  return false;
  }
  let steps=routeSteps(result);
  /* if a lift on the way will have closed by arrival, try without it */
@@ -3762,13 +3851,15 @@ function computeRoute(dest){
  }
  let rerouted=false;
  if(lateLifts.size){
-  const alt=dijkstra(startGeo,dest.geo,lateLifts);
+  const alt=dijkstra(startGeo,dest.geo,lateLifts,allowed,dest.radius);
   if(alt){result=alt;steps=routeSteps(alt);rerouted=true}
  }
- currentRoute={dest,steps,totalSec:result.totalSec,rerouted,computedAt:Date.now()};
+ currentRoute={dest,steps,totalSec:result.totalSec,rerouted,computedAt:Date.now(),allowedColors:[...allowed]};
  renderRouteCard();
  exEl('liveSheet').open&&exEl('liveSheet').close();
  exEl('todaySheet').open&&exEl('todaySheet').close();
+ exEl('goSheet').open&&exEl('goSheet').close();
+ goPendingDest=null;goStationChoices=null;goMsgText='';
  /* frame the route */
  const pts=steps.flatMap(s=>s.pts);
  if(pts.length){
@@ -3779,6 +3870,7 @@ function computeRoute(dest){
    terrain?0.9:2.2,true,true);
  }
  schedule();
+ return true;
 }
 function renderRouteCard(){
  const card=exEl('routeCard');
@@ -3791,7 +3883,7 @@ function renderRouteCard(){
  const arriveParis=parisNow()+totalSec/60;
  exEl('routeMeta').innerHTML='<b>'+Math.round(totalSec/60)+' min</b> · arrive ~'+minsText(arriveParis)+
   ' · '+liveDistText(skiDist)+' skiing'+(liftCount?' · '+liftCount+' lift'+(liftCount>1?'s':''):' · no lifts')+
-  (rerouted?' · rerouted around a closing lift':'');
+  (rerouted?' · rerouted around a closing lift':'')+' · '+routeColorText();
  const wrap=exEl('routeSteps');wrap.replaceChildren();
  const icons={ski:['#065dca','S'],lift:['#e86814','L'],walk:['#5e7184','W']};
  steps.forEach((s,i)=>{
@@ -3899,10 +3991,299 @@ function drawMsgBubbles(){
   ctx.restore();
  }
 }
+
+/* ---------- Go to: friends, villages, lift stations, colors ----------
+   Village labels and lift-station squares are drawn on the map and are
+   tappable, as are friend dots and the meeting flag. The Go to sheet
+   offers the same destinations as buttons, plus the piste-color choice
+   that every route (map tap included) then respects. */
+let townCache=null,stationCache=null,stationBuildQueued=false;
+let townScreen=[],stationScreen=[];
+const TOWN_ORDER=['valclaret','valdisere','lelac','ladaille','brevieres','tignes1800','fornet'];
+function townPoints(){
+ if(townCache)return townCache;
+ townCache=TOWN_ORDER.map(key=>{const d=DESTS[key],geo=liveLambert(d.lat,d.lon);
+  return {key,label:d.label,chip:d.chip,home:!!d.home,geo,pano:liveWarp(geo)}});
+ return townCache;
+}
+function liftStations(){
+ if(stationCache)return stationCache;
+ const graph=buildRouteGraph(),out=[];
+ for(const l of lifts){
+  const pretty=l.name.replace(/\b\w/g,c=>c.toUpperCase());
+  const ends=graph.liftEnds.get(l.id);
+  let bottom,top;
+  if(ends){
+   bottom={geo:ends.bottom,pano:liveWarp(ends.bottom)};
+   top={geo:ends.top,pano:liveWarp(ends.top)};
+  }else{
+   /* Lift rejected by the route graph (warped ends look wrong): still
+      offer its drawn ends, bottom = lower on the panorama. */
+   let a=l.paths[0][0],b=l.paths.at(-1).at(-1);
+   if(a[1]<b[1])[a,b]=[b,a];
+   bottom={geo:panoToGeo(a),pano:a};top={geo:panoToGeo(b),pano:b};
+  }
+  out.push({liftId:l.id,name:pretty,kind:'bottom',label:pretty+' lift · bottom',...bottom});
+  out.push({liftId:l.id,name:pretty,kind:'top',label:pretty+' lift · top',...top});
+ }
+ stationCache=out;
+ return out;
+}
+const stationDest=st=>({label:st.label,geo:st.geo,radius:150,kind:'station',
+ liftId:st.liftId,stationKind:st.kind});
+function scheduleStationBuild(){
+ if(stationCache||stationBuildQueued)return;
+ stationBuildQueued=true;
+ const build=()=>{stationBuildQueued=false;liftStations();schedule()};
+ if(window.requestIdleCallback)requestIdleCallback(build,{timeout:2500});
+ else setTimeout(build,900);
+}
+function drawDestinations(){
+ townScreen=[];stationScreen=[];
+ const terrain=liveTerrainMode(),level=cam.s/baseScale;
+ /* lift stations: small squares (not circles), decluttered */
+ if(exEl('showLifts').checked){
+  if(stationCache){
+   const placed=[],showSquares=terrain?cam.s>=0.1:level>=1.18;
+   for(const st of stationCache){
+    const pt=screen(terrain?st.geo:st.pano);
+    if(pt[0]<-24||pt[1]<-24||pt[0]>W+24||pt[1]>H+24)continue;
+    stationScreen.push({x:pt[0],y:pt[1],station:st});
+    if(!showSquares)continue;
+    if(placed.some(q=>Math.hypot(q[0]-pt[0],q[1]-pt[1])<16))continue;
+    placed.push(pt);
+    const closed=typeof liftClosed==='function'&&liftClosed({id:st.liftId});
+    const isDest=currentRoute&&currentRoute.dest.kind==='station'&&
+     currentRoute.dest.liftId===st.liftId&&currentRoute.dest.stationKind===st.kind;
+    ctx.save();
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(pt[0]-5,pt[1]-5,10,10,3);else ctx.rect(pt[0]-5,pt[1]-5,10,10);
+    ctx.fillStyle=isDest?'#e86814':closed?'#d62440':'#1a3348';ctx.fill();
+    ctx.lineWidth=1.8;ctx.strokeStyle='#fff';ctx.stroke();
+    ctx.restore();
+   }
+  }else scheduleStationBuild();
+ }
+ /* village labels: compact tappable chips, decluttered by priority */
+ if(terrain?cam.s<0.09:level<1.55)return;
+ const placed=[];
+ ctx.save();ctx.font='650 11.5px Inter, Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const t of townPoints()){
+  const pt=screen(terrain?t.geo:t.pano);
+  if(pt[0]<-70||pt[1]<-30||pt[0]>W+70||pt[1]>H+30)continue;
+  const label=(t.home?'⌂ ':'')+t.chip;
+  const w=ctx.measureText(label).width+16,h=22;
+  let rect=null;
+  for(const [dx,dy] of [[0,-21],[0,23],[-w/2-16,0],[w/2+16,0],[0,-38]]){
+   const cx=pt[0]+dx,cy=pt[1]+dy;
+   const r=[cx-w/2,cy-h/2,cx+w/2,cy+h/2];
+   if(r[0]<3||r[1]<3||r[2]>W-3||r[3]>H-3)continue;
+   if(placed.some(q=>r[0]<q[2]+4&&r[2]>q[0]-4&&r[1]<q[3]+4&&r[3]>q[1]-4))continue;
+   rect=r;break;
+  }
+  if(!rect)continue;
+  placed.push(rect);townScreen.push({rect,key:t.key});
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(rect[0],rect[1],w,h,11);else ctx.rect(rect[0],rect[1],w,h);
+  ctx.fillStyle=t.home?'#065dcad9':'#10243bd1';ctx.fill();
+  ctx.lineWidth=1.2;ctx.strokeStyle='#ffffffb8';ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillText(label,(rect[0]+rect[2])/2,(rect[1]+rect[3])/2+.5);
+ }
+ ctx.restore();
+}
+function destHit(x,y,touch){
+ const terrain=liveTerrainMode();
+ /* friends first: their dots are drawn on top */
+ let bestFriend=null,bd=touch?24:17;
+ for(const m of live.members.values()){
+  if(!m.fix||!m.dispGeo||(m.fix.near&&m.fix.near.dist>3000))continue;
+  const pt=screen(terrain?m.dispGeo:m.dispPano);
+  const d=Math.hypot(pt[0]-x,pt[1]-y);
+  if(d<bd){bd=d;bestFriend=m}
+ }
+ if(bestFriend)return {dest:{label:bestFriend.name,geo:bestFriend.fix.geo,
+  radius:180,kind:'friend',friendId:bestFriend.id}};
+ if(meetPoint){
+  const pt=screen(terrain?meetPoint.geo:meetPoint.pano);
+  if(Math.hypot(pt[0]-x,pt[1]-y)<(touch?24:17))
+   return {dest:{label:'meeting point',geo:meetPoint.geo,radius:180,kind:'meet'}};
+ }
+ for(const t of townScreen)
+  if(x>=t.rect[0]-3&&x<=t.rect[2]+3&&y>=t.rect[1]-3&&y<=t.rect[3]+3)
+   return {dest:villageDest(t.key)};
+ if(stationScreen.length){
+  const cands=stationScreen.map(s=>({s,d:Math.hypot(s.x-x,s.y-y)}))
+   .filter(c=>c.d<=(touch?26:18)).sort((a,b)=>a.d-b.d);
+  if(cands.length&&cands[0].d<=(touch?18:13)){
+   /* Several stations under one finger: let the user pick the exact one. */
+   if(cands.length>1&&cands[0].d>7&&cands[1].d<=cands[0].d+6)
+    return {choices:cands.slice(0,6).map(c=>c.s.station)};
+   return {dest:stationDest(cands[0].s.station)};
+  }
+ }
+ return null;
+}
+let destDown=null;
+M.addEventListener('pointerdown',e=>{destDown=[e.clientX,e.clientY]},true);
+M.addEventListener('pointerup',e=>{
+ if(e.target!==canvas||!destDown)return;
+ const moved=Math.hypot(e.clientX-destDown[0],e.clientY-destDown[1]);destDown=null;
+ if(moved>9)return;
+ const rect=canvas.getBoundingClientRect();
+ const hit=destHit(e.clientX-rect.left,e.clientY-rect.top,e.pointerType!=='mouse');
+ if(!hit)return;
+ e.stopPropagation();e.preventDefault();
+ pointers.clear();gesture=null;dragging=false;canvas.style.cursor='grab';
+ if(hit.choices){goStationChoices=hit.choices;goPendingDest=null;goMsgText='';openGoSheet()}
+ else startRoute(hit.dest);
+},true);
+
+/* piste-color toggles, synced across Go to / Live / route card */
+function renderRouteColors(){
+ for(const box of document.querySelectorAll('[data-route-colors]')){
+  if(!box.children.length){
+   for(const c of ROUTE_COLORS){
+    const b=document.createElement('button');b.type='button';b.dataset.color=c;
+    b.style.setProperty('--leg','var(--'+c+')');
+    b.innerHTML='<i aria-hidden="true"></i>'+c;
+    b.setAttribute('aria-label','Allow '+c.toLowerCase()+' pistes');
+    b.addEventListener('click',()=>{
+     if(allowedRouteColors.has(c)){
+      if(allowedRouteColors.size===1){
+       exToast('Choose at least one piste color.',true,3000);return;
+      }
+      allowedRouteColors.delete(c);
+     }else allowedRouteColors.add(c);
+     renderRouteColors();
+     /* Changing colors on the route card re-routes immediately. */
+     if(box.closest('#routeCard')&&currentRoute&&live.fix)
+      computeRoute(currentRoute.dest);
+    });
+    box.append(b);
+   }
+  }
+  for(const b of box.children)
+   b.setAttribute('aria-pressed',String(allowedRouteColors.has(b.dataset.color)));
+ }
+}
+function openLiveFromGo(){
+ exEl('goSheet').close();liveRender();exEl('liveSheet').showModal();
+}
+function renderGoFriends(){
+ const wrap=exEl('goFriends'),empty=exEl('goFriendsEmpty');
+ wrap.replaceChildren();
+ const members=[...live.members.values()].sort((a,b)=>a.name.localeCompare(b.name));
+ empty.hidden=members.length>0;
+ if(!members.length){
+  empty.textContent=live.room
+   ?'Nobody else in the room yet — send them the room code from Live.'
+   :'Join a Live room to route to a friend.';
+  const b=document.createElement('button');b.className='destBtn';
+  b.textContent='Open Live';b.addEventListener('click',openLiveFromGo);
+  wrap.append(b);return;
+ }
+ for(const m of members){
+  const b=document.createElement('button');b.className='destBtn';
+  const av=document.createElement('span');av.className='avatarDot';
+  av.style.background=m.color;
+  av.textContent=(m.name||'?').trim().charAt(0).toUpperCase()||'?';
+  const tx=document.createElement('span');tx.textContent=m.name;
+  const sub=document.createElement('span');sub.className='sub';
+  sub.textContent=!m.fix?' · waiting for GPS'
+   :live.fix?' · '+liveDistText(Math.hypot(m.fix.geo[0]-live.fix.geo[0],m.fix.geo[1]-live.fix.geo[1]))+' away'
+   :'';
+  tx.append(sub);b.append(av,tx);b.disabled=!m.fix;
+  b.addEventListener('click',()=>{
+   const fresh=live.members.get(m.id);
+   if(fresh&&fresh.fix)startRoute({label:fresh.name,geo:fresh.fix.geo,
+    radius:180,kind:'friend',friendId:fresh.id});
+  });
+  wrap.append(b);
+ }
+}
+function renderGoVillages(){
+ const wrap=exEl('goVillages');wrap.replaceChildren();
+ for(const key of Object.keys(DESTS)){
+  const d=DESTS[key],b=document.createElement('button');
+  b.className='destBtn'+(d.home?' home':'');
+  const tx=document.createElement('span');tx.textContent=(d.home?'⌂ ':'')+d.label;
+  if(d.home){const sub=document.createElement('span');sub.className='sub';
+   sub.textContent=' · home';tx.append(sub)}
+  b.append(tx);
+  b.addEventListener('click',()=>startRoute(villageDest(key)));
+  wrap.append(b);
+ }
+}
+function renderGoMeet(){
+ const wrap=exEl('goMeet');wrap.replaceChildren();
+ if(meetPoint){
+  const b=document.createElement('button');b.className='destBtn';
+  b.textContent='⚑ Route to meeting point'+(meetPoint.by?' · '+meetPoint.by:'');
+  b.addEventListener('click',()=>startRoute({label:'meeting point',
+   geo:meetPoint.geo,radius:180,kind:'meet'}));
+  wrap.append(b);
+ }else{
+  const p=document.createElement('p');p.className='liveNote';p.style.margin='0 0 8px';
+  p.textContent='No meeting point set. Set one in Live and it is shared with the room.';
+  const b=document.createElement('button');b.className='destBtn';
+  b.textContent='Open Live';b.addEventListener('click',openLiveFromGo);
+  wrap.append(p,b);
+ }
+}
+function renderGoSheet(){
+ renderRouteColors();renderGoFriends();renderGoVillages();renderGoMeet();
+ const msg=exEl('goMsg');
+ msg.hidden=!goMsgText;msg.textContent=goMsgText;
+ const pend=exEl('goPending');pend.replaceChildren();
+ pend.hidden=!goPendingDest;
+ if(goPendingDest){
+  const dest=goPendingDest,b=document.createElement('button');
+  b.className='destBtn home';
+  b.textContent='Route to '+dest.label;
+  b.addEventListener('click',()=>startRoute(dest));
+  pend.append(b);
+ }
+ const choicesWrap=exEl('goChoicesWrap'),choices=exEl('goChoices');
+ choices.replaceChildren();
+ choicesWrap.hidden=!(goStationChoices&&goStationChoices.length);
+ if(goStationChoices)for(const st of goStationChoices){
+  const b=document.createElement('button');b.className='destBtn';
+  b.textContent=st.label;
+  b.addEventListener('click',()=>startRoute(stationDest(st)));
+  choices.append(b);
+ }
+ const sel=exEl('goStation');
+ if(!sel.options.length){
+  const stations=[...liftStations()].sort((a,b)=>
+   a.name.localeCompare(b.name)||(a.kind===b.kind?0:a.kind==='bottom'?-1:1));
+  for(const st of stations){
+   const o=document.createElement('option');
+   o.value=String(stationCache.indexOf(st));o.textContent=st.label;
+   sel.append(o);
+  }
+ }
+}
+function openGoSheet(){
+ renderGoSheet();
+ if(!exEl('goSheet').open)exEl('goSheet').showModal();
+}
+exEl('goBtn').addEventListener('click',()=>{goStationChoices=null;openGoSheet()});
+exEl('goClose').addEventListener('click',()=>exEl('goSheet').close());
+exEl('goSheet').addEventListener('click',e=>{
+ if(e.target===exEl('goSheet'))exEl('goSheet').close();
+});
+exEl('goStationBtn').addEventListener('click',()=>{
+ const st=liftStations()[+exEl('goStation').value];
+ if(st)startRoute(stationDest(st));
+});
+renderRouteColors();
+scheduleStationBuild();
+
 function drawExtras(){
  const chip=exEl('todayChip');
  if(chip&&!chip.hidden)chip.style.visibility=exEl('resortPick').hidden?'':'hidden';
  drawPois();
+ drawDestinations();
  drawRoute();
  drawMeet();
  if(typeof drawLive==='function')drawLive();
@@ -3949,7 +4330,9 @@ liveReceive=function(obj){
    meetPoint=null;
    exToast('Meeting point cleared');
   }
-  renderFriendDest();schedule();
+  renderFriendDest();
+  if(exEl('goSheet').open)renderGoMeet();
+  schedule();
  }
 };
 const origLiveRender=liveRender;
@@ -3970,6 +4353,7 @@ liveRender=function(){
   }
  });
  renderFriendDest();
+ if(exEl('goSheet').open){renderGoFriends();renderGoMeet()}
 };
 function renderFriendDest(){
  const row=exEl('friendDestRow');
@@ -3978,7 +4362,7 @@ function renderFriendDest(){
  if(meetPoint){
   const b=document.createElement('button');b.className='destBtn';
   b.textContent='⚑ Route to meeting point';
-  b.addEventListener('click',()=>startRoute({label:'meeting point',geo:meetPoint.geo}));
+  b.addEventListener('click',()=>startRoute({label:'meeting point',geo:meetPoint.geo,radius:180,kind:'meet'}));
   row.append(b);
  }
  for(const m of live.members.values()){
@@ -3987,7 +4371,7 @@ function renderFriendDest(){
   b.textContent='Route to '+m.name;
   b.addEventListener('click',()=>{
    const fresh=live.members.get(m.id);
-   if(fresh&&fresh.fix)startRoute({label:fresh.name,geo:fresh.fix.geo});
+   if(fresh&&fresh.fix)startRoute({label:fresh.name,geo:fresh.fix.geo,radius:180,kind:'friend',friendId:fresh.id});
   });
   row.append(b);
  }
@@ -3996,8 +4380,7 @@ function renderFriendDest(){
 exEl('destRow').addEventListener('click',e=>{
  const b=e.target.closest('[data-dest]');
  if(!b)return;
- const d=DESTS[b.dataset.dest];
- startRoute({label:d.label,geo:liveLambert(d.lat,d.lon)});
+ startRoute(villageDest(b.dataset.dest));
 });
 exEl('setMeet').addEventListener('click',()=>{
  if(!live.fix){
@@ -4026,7 +4409,7 @@ const OFFLINE_URLS=['./','index.html','data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ
 let swState='none';
 async function registerOffline(){
  if(!('serviceWorker' in navigator)){swState='unsupported';renderOffline();return}
- for(const [url,opts] of [['sw.js',undefined],['data:application/javascript;base64,J3VzZSBzdHJpY3QnOwovKiBUaWduZXMgRXhwbG9yZXIgb2ZmbGluZSBzaGVsbC4KICAgRm9yIGZ1bGwgb2ZmbGluZSBjb250cm9sIHRoaXMgZmlsZSBtdXN0IHNpdCBuZXh0IHRvIGluZGV4Lmh0bWwgYXMgc3cuanMKICAgKGEgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyB1bmRlciBpdHMgb3duIHBhdGgpLiBUaGUgYXBwCiAgIGFsc28gdHJpZXMgYXNzZXRzL3N3LmpzLCB3aGljaCBjYW4gYXQgbGVhc3QgY2FjaGUgdGhlIG1hcCBpbWFnZXMuCiAgIFNhbWUtb3JpZ2luIEdFVHMgYXJlIGNhY2hlLWZpcnN0IHdpdGggYSBiYWNrZ3JvdW5kIHJlZnJlc2g7IG5hdmlnYXRpb25zCiAgIGZhbGwgYmFjayB0byB0aGUgY2FjaGVkIHBhZ2UuIExpdmUgZGF0YSAoc3RhdHVzLCB3ZWF0aGVyLCBmcmllbmRzKSBpcwogICBuZXZlciBjYWNoZWQgaGVyZSDigJQgdGhlIHBhZ2Uga2VlcHMgaXRzIG93biBkYXRlZCBzbmFwc2hvdC4gKi8KY29uc3QgQ0FDSEUgPSAndGlnbmVzLWV4cGxvcmVyLXYyJzsKY29uc3QgQ09SRSA9IFsnLi8nLCAnaW5kZXguaHRtbCcsICdhc3NldHMvcGFub3JhbWEuanBnJywgJ2Fzc2V0cy90ZXJyYWluLmpwZycsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsICdhc3NldHMvYXBwbGUtdG91Y2gtaWNvbi5wbmcnLAogICdhc3NldHMvaWNvbi0xOTIucG5nJywgJ2Fzc2V0cy9pY29uLTUxMi5wbmcnLCAnYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyddOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBhd2FpdCBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAodXJsID0+CiAgICAgIGNhY2hlLmFkZChuZXcgUmVxdWVzdChuZXcgVVJMKHVybCwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLCB7IGNhY2hlOiAncmVsb2FkJyB9KSkpKTsKICAgIGF3YWl0IHNlbGYuc2tpcFdhaXRpbmcoKTsKICB9KSgpKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgZm9yIChjb25zdCBrZXkgb2YgYXdhaXQgY2FjaGVzLmtleXMoKSkKICAgICAgaWYgKGtleSAhPT0gQ0FDSEUpIGF3YWl0IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgIGF3YWl0IHNlbGYuY2xpZW50cy5jbGFpbSgpOwogIH0pKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBldmVudCA9PiB7CiAgY29uc3QgcmVxID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICBjb25zdCB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGNvbnN0IGlzRm9udCA9IHVybC5ob3N0bmFtZSA9PT0gJ2ZvbnRzLmdvb2dsZWFwaXMuY29tJyB8fCB1cmwuaG9zdG5hbWUgPT09ICdmb250cy5nc3RhdGljLmNvbSc7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luICYmICFpc0ZvbnQpIHJldHVybjsgLy8gbGl2ZSBkYXRhOiBuZXR3b3JrIG9ubHkKICBldmVudC5yZXNwb25kV2l0aCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBjb25zdCBjYWNoZWQgPSBhd2FpdCBjYWNoZS5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB9KTsKICAgIGNvbnN0IG5ldHdvcmsgPSBmZXRjaChyZXEpLnRoZW4ocmVzID0+IHsKICAgICAgaWYgKHJlcyAmJiAocmVzLm9rIHx8IHJlcy50eXBlID09PSAnb3BhcXVlJykpIGNhY2hlLnB1dChyZXEsIHJlcy5jbG9uZSgpKTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pLmNhdGNoKCgpID0+IG51bGwpOwogICAgaWYgKGNhY2hlZCkgewogICAgICBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaCgoKSA9PiB7fSkpOwogICAgICByZXR1cm4gY2FjaGVkOwogICAgfQogICAgY29uc3QgZnJlc2ggPSBhd2FpdCBuZXR3b3JrOwogICAgaWYgKGZyZXNoKSByZXR1cm4gZnJlc2g7CiAgICBpZiAocmVxLm1vZGUgPT09ICduYXZpZ2F0ZScpIHsKICAgICAgY29uc3Qgc2hlbGwgPSBhd2FpdCBjYWNoZS5tYXRjaChuZXcgVVJMKCdpbmRleC5odG1sJywgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpKTsKICAgICAgaWYgKHNoZWxsKSByZXR1cm4gc2hlbGw7CiAgICB9CiAgICByZXR1cm4gbmV3IFJlc3BvbnNlKCdPZmZsaW5lJywgeyBzdGF0dXM6IDUwMywgc3RhdHVzVGV4dDogJ09mZmxpbmUnIH0pOwogIH0pKCkpOwp9KTsK',{scope:'./'}],['data:application/javascript;base64,J3VzZSBzdHJpY3QnOwovKiBUaWduZXMgRXhwbG9yZXIgb2ZmbGluZSBzaGVsbC4KICAgRm9yIGZ1bGwgb2ZmbGluZSBjb250cm9sIHRoaXMgZmlsZSBtdXN0IHNpdCBuZXh0IHRvIGluZGV4Lmh0bWwgYXMgc3cuanMKICAgKGEgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyB1bmRlciBpdHMgb3duIHBhdGgpLiBUaGUgYXBwCiAgIGFsc28gdHJpZXMgYXNzZXRzL3N3LmpzLCB3aGljaCBjYW4gYXQgbGVhc3QgY2FjaGUgdGhlIG1hcCBpbWFnZXMuCiAgIFNhbWUtb3JpZ2luIEdFVHMgYXJlIGNhY2hlLWZpcnN0IHdpdGggYSBiYWNrZ3JvdW5kIHJlZnJlc2g7IG5hdmlnYXRpb25zCiAgIGZhbGwgYmFjayB0byB0aGUgY2FjaGVkIHBhZ2UuIExpdmUgZGF0YSAoc3RhdHVzLCB3ZWF0aGVyLCBmcmllbmRzKSBpcwogICBuZXZlciBjYWNoZWQgaGVyZSDigJQgdGhlIHBhZ2Uga2VlcHMgaXRzIG93biBkYXRlZCBzbmFwc2hvdC4gKi8KY29uc3QgQ0FDSEUgPSAndGlnbmVzLWV4cGxvcmVyLXYyJzsKY29uc3QgQ09SRSA9IFsnLi8nLCAnaW5kZXguaHRtbCcsICdhc3NldHMvcGFub3JhbWEuanBnJywgJ2Fzc2V0cy90ZXJyYWluLmpwZycsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsICdhc3NldHMvYXBwbGUtdG91Y2gtaWNvbi5wbmcnLAogICdhc3NldHMvaWNvbi0xOTIucG5nJywgJ2Fzc2V0cy9pY29uLTUxMi5wbmcnLCAnYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyddOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBhd2FpdCBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAodXJsID0+CiAgICAgIGNhY2hlLmFkZChuZXcgUmVxdWVzdChuZXcgVVJMKHVybCwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLCB7IGNhY2hlOiAncmVsb2FkJyB9KSkpKTsKICAgIGF3YWl0IHNlbGYuc2tpcFdhaXRpbmcoKTsKICB9KSgpKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgZm9yIChjb25zdCBrZXkgb2YgYXdhaXQgY2FjaGVzLmtleXMoKSkKICAgICAgaWYgKGtleSAhPT0gQ0FDSEUpIGF3YWl0IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgIGF3YWl0IHNlbGYuY2xpZW50cy5jbGFpbSgpOwogIH0pKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBldmVudCA9PiB7CiAgY29uc3QgcmVxID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICBjb25zdCB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGNvbnN0IGlzRm9udCA9IHVybC5ob3N0bmFtZSA9PT0gJ2ZvbnRzLmdvb2dsZWFwaXMuY29tJyB8fCB1cmwuaG9zdG5hbWUgPT09ICdmb250cy5nc3RhdGljLmNvbSc7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luICYmICFpc0ZvbnQpIHJldHVybjsgLy8gbGl2ZSBkYXRhOiBuZXR3b3JrIG9ubHkKICBldmVudC5yZXNwb25kV2l0aCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBjb25zdCBjYWNoZWQgPSBhd2FpdCBjYWNoZS5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB9KTsKICAgIGNvbnN0IG5ldHdvcmsgPSBmZXRjaChyZXEpLnRoZW4ocmVzID0+IHsKICAgICAgaWYgKHJlcyAmJiAocmVzLm9rIHx8IHJlcy50eXBlID09PSAnb3BhcXVlJykpIGNhY2hlLnB1dChyZXEsIHJlcy5jbG9uZSgpKTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pLmNhdGNoKCgpID0+IG51bGwpOwogICAgaWYgKGNhY2hlZCkgewogICAgICBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaCgoKSA9PiB7fSkpOwogICAgICByZXR1cm4gY2FjaGVkOwogICAgfQogICAgY29uc3QgZnJlc2ggPSBhd2FpdCBuZXR3b3JrOwogICAgaWYgKGZyZXNoKSByZXR1cm4gZnJlc2g7CiAgICBpZiAocmVxLm1vZGUgPT09ICduYXZpZ2F0ZScpIHsKICAgICAgY29uc3Qgc2hlbGwgPSBhd2FpdCBjYWNoZS5tYXRjaChuZXcgVVJMKCdpbmRleC5odG1sJywgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpKTsKICAgICAgaWYgKHNoZWxsKSByZXR1cm4gc2hlbGw7CiAgICB9CiAgICByZXR1cm4gbmV3IFJlc3BvbnNlKCdPZmZsaW5lJywgeyBzdGF0dXM6IDUwMywgc3RhdHVzVGV4dDogJ09mZmxpbmUnIH0pOwogIH0pKCkpOwp9KTsK',undefined]]){
+ for(const [url,opts] of [['sw.js',undefined],['data:application/javascript;base64,J3VzZSBzdHJpY3QnOwovKiBUaWduZXMgRXhwbG9yZXIgb2ZmbGluZSBzaGVsbC4KICAgRm9yIGZ1bGwgb2ZmbGluZSBjb250cm9sIHRoaXMgZmlsZSBtdXN0IHNpdCBuZXh0IHRvIGluZGV4Lmh0bWwgYXMgc3cuanMKICAgKGEgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyB1bmRlciBpdHMgb3duIHBhdGgpLiBUaGUgYXBwCiAgIGFsc28gdHJpZXMgYXNzZXRzL3N3LmpzLCB3aGljaCBjYW4gYXQgbGVhc3QgY2FjaGUgdGhlIG1hcCBpbWFnZXMuCiAgIFNhbWUtb3JpZ2luIEdFVHMgYXJlIGNhY2hlLWZpcnN0IHdpdGggYSBiYWNrZ3JvdW5kIHJlZnJlc2g7IG5hdmlnYXRpb25zCiAgIGZhbGwgYmFjayB0byB0aGUgY2FjaGVkIHBhZ2UuIExpdmUgZGF0YSAoc3RhdHVzLCB3ZWF0aGVyLCBmcmllbmRzKSBpcwogICBuZXZlciBjYWNoZWQgaGVyZSDigJQgdGhlIHBhZ2Uga2VlcHMgaXRzIG93biBkYXRlZCBzbmFwc2hvdC4gKi8KY29uc3QgQ0FDSEUgPSAndGlnbmVzLWV4cGxvcmVyLXYzJzsKY29uc3QgQ09SRSA9IFsnLi8nLCAnaW5kZXguaHRtbCcsICdhc3NldHMvcGFub3JhbWEuanBnJywgJ2Fzc2V0cy90ZXJyYWluLmpwZycsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsICdhc3NldHMvYXBwbGUtdG91Y2gtaWNvbi5wbmcnLAogICdhc3NldHMvaWNvbi0xOTIucG5nJywgJ2Fzc2V0cy9pY29uLTUxMi5wbmcnLCAnYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyddOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBhd2FpdCBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAodXJsID0+CiAgICAgIGNhY2hlLmFkZChuZXcgUmVxdWVzdChuZXcgVVJMKHVybCwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLCB7IGNhY2hlOiAncmVsb2FkJyB9KSkpKTsKICAgIGF3YWl0IHNlbGYuc2tpcFdhaXRpbmcoKTsKICB9KSgpKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgZm9yIChjb25zdCBrZXkgb2YgYXdhaXQgY2FjaGVzLmtleXMoKSkKICAgICAgaWYgKGtleSAhPT0gQ0FDSEUpIGF3YWl0IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgIGF3YWl0IHNlbGYuY2xpZW50cy5jbGFpbSgpOwogIH0pKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBldmVudCA9PiB7CiAgY29uc3QgcmVxID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICBjb25zdCB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGNvbnN0IGlzRm9udCA9IHVybC5ob3N0bmFtZSA9PT0gJ2ZvbnRzLmdvb2dsZWFwaXMuY29tJyB8fCB1cmwuaG9zdG5hbWUgPT09ICdmb250cy5nc3RhdGljLmNvbSc7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luICYmICFpc0ZvbnQpIHJldHVybjsgLy8gbGl2ZSBkYXRhOiBuZXR3b3JrIG9ubHkKICBldmVudC5yZXNwb25kV2l0aCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBjb25zdCBjYWNoZWQgPSBhd2FpdCBjYWNoZS5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB9KTsKICAgIGNvbnN0IG5ldHdvcmsgPSBmZXRjaChyZXEpLnRoZW4ocmVzID0+IHsKICAgICAgaWYgKHJlcyAmJiAocmVzLm9rIHx8IHJlcy50eXBlID09PSAnb3BhcXVlJykpIGNhY2hlLnB1dChyZXEsIHJlcy5jbG9uZSgpKTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pLmNhdGNoKCgpID0+IG51bGwpOwogICAgaWYgKGNhY2hlZCkgewogICAgICBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaCgoKSA9PiB7fSkpOwogICAgICByZXR1cm4gY2FjaGVkOwogICAgfQogICAgY29uc3QgZnJlc2ggPSBhd2FpdCBuZXR3b3JrOwogICAgaWYgKGZyZXNoKSByZXR1cm4gZnJlc2g7CiAgICBpZiAocmVxLm1vZGUgPT09ICduYXZpZ2F0ZScpIHsKICAgICAgY29uc3Qgc2hlbGwgPSBhd2FpdCBjYWNoZS5tYXRjaChuZXcgVVJMKCdpbmRleC5odG1sJywgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpKTsKICAgICAgaWYgKHNoZWxsKSByZXR1cm4gc2hlbGw7CiAgICB9CiAgICByZXR1cm4gbmV3IFJlc3BvbnNlKCdPZmZsaW5lJywgeyBzdGF0dXM6IDUwMywgc3RhdHVzVGV4dDogJ09mZmxpbmUnIH0pOwogIH0pKCkpOwp9KTsK',{scope:'./'}],['data:application/javascript;base64,J3VzZSBzdHJpY3QnOwovKiBUaWduZXMgRXhwbG9yZXIgb2ZmbGluZSBzaGVsbC4KICAgRm9yIGZ1bGwgb2ZmbGluZSBjb250cm9sIHRoaXMgZmlsZSBtdXN0IHNpdCBuZXh0IHRvIGluZGV4Lmh0bWwgYXMgc3cuanMKICAgKGEgc2VydmljZSB3b3JrZXIgY2FuIG9ubHkgY29udHJvbCBwYWdlcyB1bmRlciBpdHMgb3duIHBhdGgpLiBUaGUgYXBwCiAgIGFsc28gdHJpZXMgYXNzZXRzL3N3LmpzLCB3aGljaCBjYW4gYXQgbGVhc3QgY2FjaGUgdGhlIG1hcCBpbWFnZXMuCiAgIFNhbWUtb3JpZ2luIEdFVHMgYXJlIGNhY2hlLWZpcnN0IHdpdGggYSBiYWNrZ3JvdW5kIHJlZnJlc2g7IG5hdmlnYXRpb25zCiAgIGZhbGwgYmFjayB0byB0aGUgY2FjaGVkIHBhZ2UuIExpdmUgZGF0YSAoc3RhdHVzLCB3ZWF0aGVyLCBmcmllbmRzKSBpcwogICBuZXZlciBjYWNoZWQgaGVyZSDigJQgdGhlIHBhZ2Uga2VlcHMgaXRzIG93biBkYXRlZCBzbmFwc2hvdC4gKi8KY29uc3QgQ0FDSEUgPSAndGlnbmVzLWV4cGxvcmVyLXYzJzsKY29uc3QgQ09SRSA9IFsnLi8nLCAnaW5kZXguaHRtbCcsICdhc3NldHMvcGFub3JhbWEuanBnJywgJ2Fzc2V0cy90ZXJyYWluLmpwZycsCiAgJ2Fzc2V0cy9tYW5pZmVzdC53ZWJtYW5pZmVzdCcsICdhc3NldHMvYXBwbGUtdG91Y2gtaWNvbi5wbmcnLAogICdhc3NldHMvaWNvbi0xOTIucG5nJywgJ2Fzc2V0cy9pY29uLTUxMi5wbmcnLCAnYXNzZXRzL2ljb24tbWFza2FibGUtNTEyLnBuZyddOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdpbnN0YWxsJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBhd2FpdCBQcm9taXNlLmFsbFNldHRsZWQoQ09SRS5tYXAodXJsID0+CiAgICAgIGNhY2hlLmFkZChuZXcgUmVxdWVzdChuZXcgVVJMKHVybCwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLCB7IGNhY2hlOiAncmVsb2FkJyB9KSkpKTsKICAgIGF3YWl0IHNlbGYuc2tpcFdhaXRpbmcoKTsKICB9KSgpKTsKfSk7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ2FjdGl2YXRlJywgZXZlbnQgPT4gewogIGV2ZW50LndhaXRVbnRpbCgoYXN5bmMgKCkgPT4gewogICAgZm9yIChjb25zdCBrZXkgb2YgYXdhaXQgY2FjaGVzLmtleXMoKSkKICAgICAgaWYgKGtleSAhPT0gQ0FDSEUpIGF3YWl0IGNhY2hlcy5kZWxldGUoa2V5KTsKICAgIGF3YWl0IHNlbGYuY2xpZW50cy5jbGFpbSgpOwogIH0pKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignZmV0Y2gnLCBldmVudCA9PiB7CiAgY29uc3QgcmVxID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxLm1ldGhvZCAhPT0gJ0dFVCcpIHJldHVybjsKICBjb25zdCB1cmwgPSBuZXcgVVJMKHJlcS51cmwpOwogIGNvbnN0IGlzRm9udCA9IHVybC5ob3N0bmFtZSA9PT0gJ2ZvbnRzLmdvb2dsZWFwaXMuY29tJyB8fCB1cmwuaG9zdG5hbWUgPT09ICdmb250cy5nc3RhdGljLmNvbSc7CiAgaWYgKHVybC5vcmlnaW4gIT09IHNlbGYubG9jYXRpb24ub3JpZ2luICYmICFpc0ZvbnQpIHJldHVybjsgLy8gbGl2ZSBkYXRhOiBuZXR3b3JrIG9ubHkKICBldmVudC5yZXNwb25kV2l0aCgoYXN5bmMgKCkgPT4gewogICAgY29uc3QgY2FjaGUgPSBhd2FpdCBjYWNoZXMub3BlbihDQUNIRSk7CiAgICBjb25zdCBjYWNoZWQgPSBhd2FpdCBjYWNoZS5tYXRjaChyZXEsIHsgaWdub3JlU2VhcmNoOiByZXEubW9kZSA9PT0gJ25hdmlnYXRlJyB9KTsKICAgIGNvbnN0IG5ldHdvcmsgPSBmZXRjaChyZXEpLnRoZW4ocmVzID0+IHsKICAgICAgaWYgKHJlcyAmJiAocmVzLm9rIHx8IHJlcy50eXBlID09PSAnb3BhcXVlJykpIGNhY2hlLnB1dChyZXEsIHJlcy5jbG9uZSgpKTsKICAgICAgcmV0dXJuIHJlczsKICAgIH0pLmNhdGNoKCgpID0+IG51bGwpOwogICAgaWYgKGNhY2hlZCkgewogICAgICBldmVudC53YWl0VW50aWwobmV0d29yay5jYXRjaCgoKSA9PiB7fSkpOwogICAgICByZXR1cm4gY2FjaGVkOwogICAgfQogICAgY29uc3QgZnJlc2ggPSBhd2FpdCBuZXR3b3JrOwogICAgaWYgKGZyZXNoKSByZXR1cm4gZnJlc2g7CiAgICBpZiAocmVxLm1vZGUgPT09ICduYXZpZ2F0ZScpIHsKICAgICAgY29uc3Qgc2hlbGwgPSBhd2FpdCBjYWNoZS5tYXRjaChuZXcgVVJMKCdpbmRleC5odG1sJywgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpKTsKICAgICAgaWYgKHNoZWxsKSByZXR1cm4gc2hlbGw7CiAgICB9CiAgICByZXR1cm4gbmV3IFJlc3BvbnNlKCdPZmZsaW5lJywgeyBzdGF0dXM6IDUwMywgc3RhdHVzVGV4dDogJ09mZmxpbmUnIH0pOwogIH0pKCkpOwp9KTsK',undefined]]){
   try{
    const reg=await navigator.serviceWorker.register(url,opts);
    swState=reg.scope.endsWith('/assets/')?'assets-only':'full';
@@ -4079,8 +4462,9 @@ function closingWarningCheck(){
  const now=parisNow();
  if(!live.fix||now<13*60+30||now>17*60+45)return;
  if(Date.now()-lastWarnAt<25*60000)return;
- const home=DESTS.valclaret;
- const result=dijkstra(live.fix.geo,liveLambert(home.lat,home.lon),null);
+ const home=DESTS.valclaret,homeGeo=liveLambert(home.lat,home.lon);
+ const result=dijkstra(live.fix.geo,homeGeo,null,allowedRouteColors,320)||
+  dijkstra(live.fix.geo,homeGeo,null,null,320);
  if(!result)return;
  const steps=routeSteps(result);
  for(const s of steps){
@@ -4095,7 +4479,7 @@ function closingWarningCheck(){
    if(key===lastWarnKey&&Date.now()-lastWarnAt<50*60000)return;
    lastWarnKey=key;lastWarnAt=Date.now();
    exToast(left<0
-    ?'⚠ '+exEsc(s.label)+' closes at '+st.hours[1]+' — the usual way back to Val Claret may already be too late. Open Live → Route home for alternatives.'
+    ?'⚠ '+exEsc(s.label)+' closes at '+st.hours[1]+' — the usual way back to Val Claret may already be too late. Tap Go to → Val Claret for alternatives.'
     :'⚠ Head back soon: '+exEsc(s.label)+' closes at '+st.hours[1]+' and you need ~'+Math.round(s.depart/60)+' min to reach it.',
     true,9000);
    if(navigator.vibrate)navigator.vibrate([200,80,200]);
@@ -4117,11 +4501,17 @@ setInterval(()=>{
  updatePisteLive(false);
  if(pendingRoute&&live.fix){const d=pendingRoute;pendingRoute=null;computeRoute(d)}
  if(currentRoute&&Date.now()-currentRoute.computedAt>60000&&live.fix){
-  /* keep ETA honest as you move */
-  const dest=currentRoute.dest;
-  const result=dijkstra(live.fix.geo,dest.geo,null);
-  if(result){currentRoute.steps=routeSteps(result);currentRoute.totalSec=result.totalSec;
-   currentRoute.computedAt=Date.now();renderRouteCard();schedule()}
+  /* keep ETA honest as you (and a friend destination) move */
+  const dest={...currentRoute.dest};
+  if(dest.kind==='friend'&&dest.friendId){
+   const fresh=live.members.get(dest.friendId);
+   if(fresh&&fresh.fix)dest.geo=fresh.fix.geo;
+  }
+  if(dest.kind==='meet'&&meetPoint)dest.geo=meetPoint.geo;
+  const result=dijkstra(live.fix.geo,dest.geo,null,allowedRouteColors,dest.radius);
+  currentRoute.computedAt=Date.now();
+  if(result){currentRoute.dest=dest;currentRoute.steps=routeSteps(result);
+   currentRoute.totalSec=result.totalSec;renderRouteCard();schedule()}
  }
 },4000);
 setInterval(()=>{
