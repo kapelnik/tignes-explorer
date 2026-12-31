@@ -646,13 +646,19 @@ h1 em{font-style:normal;font-weight:480;color:#6485a4}
 #debugToggle{background:#7a4a00;color:#fff;border-radius:10px;padding:9px 13px;font-size:13.5px;font-weight:700;min-height:40px}
 #debugToggle[aria-pressed=false]{background:#eef4f9;color:#456179}
 #debugBox p{font-size:12.5px;color:#6b5426;line-height:1.6;margin:8px 0 0}
-#debugSpots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;direction:ltr}
+#debugSpots{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px;direction:ltr}
 #debugSpots button{background:#fff;border:1.5px solid #e3c98f;border-radius:10px;padding:9px 6px;min-height:58px;color:#5c430f;font-size:12.5px;font-weight:700;line-height:1.3}
 #debugSpots button small{display:block;font-weight:550;color:#8a6d2f;margin-top:2px}
 #debugSpots button[aria-pressed=true]{background:#7a4a00;border-color:#7a4a00;color:#fff}
 #debugSpots button[aria-pressed=true] small{color:#ffe1a8}
 #debugSpots button:disabled{opacity:.45}
 #debugStatus{font-weight:650;color:#7a4a00}
+#debugRoster{margin-top:8px}
+#debugRoster .debugRosterHead{font-weight:700;color:#7a4a00;margin:10px 0 2px}
+#debugRoster .member{direction:ltr;background:#fff;border:1px solid #e3c98f;margin-top:6px}
+#debugRoster .member .who{flex:1;min-width:0}
+#debugRoster .member .who b{display:block;font-size:14px;color:#10243b}
+#debugRoster .member .who span{display:block;font-size:12px;color:#5c7186;white-space:normal;line-height:1.45}
 .liveField{display:flex;flex-direction:column;gap:5px;flex:1 1 150px}
 .liveField label{font-size:12.5px;font-weight:620;color:#456179}
 .liveField input{height:44px;border:1px solid #dae3eb;border-radius:10px;padding:0 12px;font-size:16px;background:#f6f9fc;color:var(--ink);min-width:0;width:100%}
@@ -1051,7 +1057,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p>Tap a line or name to see its row and profile. Tap a row to zoom to the piste. Drag to move, pinch or scroll to zoom, and use the home button to see all 160 entries.</p>
 <p>Choose either resort or any of the eight sectors from the map menu. Search by piste, sector or resort. Tap a column to sort. Choosing a faded piste clears filters hiding it. The target button brings the selected piste back into view.</p>
 <h3>Live location &amp; friends</h3>
-<p>Tap the target button or <b>Live</b> to put your GPS dot on the map, with the nearest piste. The panorama is schematic, so the dot is approximate there; in <b>Routes → Terrain</b> it sits on the geographic tracks. In <b>Live</b> you can also create a room and send its code to friends: everyone who joins with the code sees each other live, with no account. Sharing works only while the app is open on screen — iPhone blocks background location for web apps — so for always-on sharing with the screen closed, use Find My or WhatsApp live location alongside. For now, <b>Live</b> also has a temporary amber <b>debug location</b> (on by default) that puts each person on one of three fake mountain spots instead of real GPS, so the room can be tested from home; turn it off there to use real GPS.</p>
+<p>Tap the target button or <b>Live</b> to put your GPS dot on the map, with the nearest piste. The panorama is schematic, so the dot is approximate there; in <b>Routes → Terrain</b> it sits on the geographic tracks. In <b>Live</b> you can also create a room and send its code to friends: everyone who joins with the code sees each other live, with no account. Sharing works only while the app is open on screen — iPhone blocks background location for web apps — so for always-on sharing with the screen closed, use Find My or WhatsApp live location alongside. For now, <b>Live</b> also has a temporary amber <b>debug simulation</b> (on by default): you plus three simulated friends appear on four high, far-apart mountain spots as if you were all in the same room, and every piste and lift counts as open, so the whole app can be tested from home; turn it off there to use real GPS and live openings.</p>
 <h3>Today, offline &amp; getting home</h3>
 <p>Tap <b>Today</b> for live lift and piste openings for the whole domain (closed pistes fade on the map and in the list; closed lifts turn red), closing times, and weather, wind and snow by sector. Restaurants, bars, toilets and drinking water from OpenStreetMap are off by default so they do not cover the map; turn them on under map layers if you want them, then tap an icon.</p>
 <p>Tap <b>Go to</b> to route from your GPS to a friend, a village, a lift station or the meeting point. Choose which piste colors are allowed (green, blue, red, black) at the top — lifts and short walks are always allowed. Zoom in and you can also tap a village label or a lift-station square directly on the map, as well as a friend or the meeting flag. The route warns if a lift on the way closes before you reach it. Quick messages (“מחכה למעלה”, “יורד עכשיו”…) go to everyone in the room.</p>
@@ -1089,13 +1095,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <span class="debugTitle">דיבאג · מיקום מדומה על ההר</span>
     <button id="debugToggle" type="button" aria-pressed="true">דיבאג פעיל</button>
    </div>
-   <p>לבדיקה מהבית בלבד: במקום GPS אמיתי, כל אחד מקבל אחת מ־3 נקודות על ההר, והיא זזה לאט כדי לבדוק עדכונים חיים. כשנכנסים לחדר, הנקודה נבחרת אוטומטית כך שכל חבר (עד 3) יהיה במקום אחר — אפשר גם להחליף ידנית. המיקום האמיתי לא נאסף ולא נשלח. כיבוי הדיבאג מחזיר מיד ל־GPS אמיתי.</p>
+   <p>לבדיקה מהבית בלבד: מדמה כאילו אתם כבר שם — אתה ועוד 3 חברים מדומים על 4 נקודות גבוהות ורחוקות על ההר, כולם באותו חדר, וכל המסלולים והמעליות פתוחים (בלי קשר לסטטוס החי באתר). הנקודות זזות לאט כדי לבדוק עדכונים חיים. אם חבר אמיתי נכנס לחדר הוא תופס מקום של חבר מדומה. המיקום האמיתי לא נאסף ולא נשלח. כיבוי הדיבאג מחזיר מיד ל־GPS אמיתי ולסטטוס החי.</p>
    <div id="debugSpots" role="group" aria-label="בחירת נקודת דיבאג">
-    <button type="button" data-spot="0" aria-pressed="true">1 · Piste Henri<small>Tovière · 2,400 m</small></button>
-    <button type="button" data-spot="1" aria-pressed="false">2 · Carline<small>Palet · 2,300 m</small></button>
-    <button type="button" data-spot="2" aria-pressed="false">3 · Anémone<small>Aiguille Percée · 2,306 m</small></button>
+    <button type="button" data-spot="0" aria-pressed="true">1 · Glacier<small>Grande Motte · 3,452 m</small></button>
+    <button type="button" data-spot="1" aria-pressed="false">2 · Corniche<small>Aiguille Percée · 2,725 m</small></button>
+    <button type="button" data-spot="2" aria-pressed="false">3 · Génépy<small>Bellevarde · 2,725 m</small></button>
+    <button type="button" data-spot="3" aria-pressed="false">4 · Aiguille Pers<small>Pisaillas · 3,191 m</small></button>
    </div>
    <p id="debugStatus" aria-live="polite"></p>
+   <div id="debugRoster" aria-label="אנשים בחדר המדומה"></div>
   </div>
 
   <h3>Friends on the map</h3>
@@ -2388,17 +2396,26 @@ const liveUnB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 // LIVE-PURE-END
 
 // ---------- state ----------
-/* TEMPORARY DEBUG LOCATION (added 31 Dec 2026 for testing from home;
+/* TEMPORARY DEBUG SIMULATION (added 31 Dec 2026 for testing from home;
    remove on the mountain and use real GPS only).
-   Three mid-piste spots in different Tignes sectors, taken from the app's
-   own geographic piste tracks, so nearest-piste, distances, routes home /
-   to a friend and the meeting point all behave as they would on snow.
-   Each person in a room is auto-assigned a different spot (up to 3); the
-   fix drifts slowly around the spot so live updates are visible. */
+   Four high, far-apart spots across the whole domain, taken from the
+   app's own geographic piste tracks, so nearest-piste, distances, routes
+   home / to a friend and the meeting point all behave as they would on
+   snow. You plus three simulated friends fill the four spots as if
+   everyone were already in the same room (a real friend who joins takes
+   a simulated one's place), every piste and lift counts as open, and
+   each fix drifts slowly around its spot so live updates are visible. */
 const DEBUG_SPOTS=[
- {name:'Piste Henri',sector:'Tovière',lat:45.459421,lon:6.910523,alt:2402,phase:0},
- {name:'Carline',sector:'Palet',lat:45.455397,lon:6.889496,alt:2302,phase:2.1},
- {name:'Anémone',sector:'Aiguille Percée',lat:45.473604,lon:6.896864,alt:2306,phase:4.2}];
+ {name:'Glacier',sector:'Grande Motte',lat:45.416814,lon:6.872720,alt:3452,phase:0},
+ {name:'Corniche',sector:'Aiguille Percée',lat:45.488289,lon:6.892315,alt:2725,phase:2.1},
+ {name:'Génépy',sector:'Bellevarde',lat:45.434162,lon:6.927151,alt:2725,phase:4.2},
+ {name:'Aiguille Pers',sector:'Pisaillas',lat:45.420726,lon:7.064728,alt:3191,phase:1.3}];
+const DEBUG_BOTS=[
+ {id:'debug-bot-1',name:'אבי (מדומה)',color:'#c2185b'},
+ {id:'debug-bot-2',name:'נועה (מדומה)',color:'#00897b'},
+ {id:'debug-bot-3',name:'יואב (מדומה)',color:'#e65100'}];
+/* In debug the whole domain counts as open, whatever the live site says. */
+function debugAllOpen(){return live.debug}
 const live={
  on:false,watch:null,fix:null,dispGeo:null,dispPano:null,error:'',
  debug:true,debugSpot:0,debugManual:false,debugHoldUntil:0,debugLastFix:0,
@@ -2499,14 +2516,47 @@ async function liveWakeLock(){
 function liveReleaseWake(){if(live.wake){live.wake.release().catch(()=>{});live.wake=null}}
 /* Debug fix: the spot plus a slow deterministic drift (~±45 m east,
    ±35 m north, ~4 km/h) so friends see the dot actually move. */
-function liveDebugFix(now){
- const s=DEBUG_SPOTS[live.debugSpot],t=now/1000;
+function liveDebugFixAt(spotIdx,now){
+ const s=DEBUG_SPOTS[spotIdx],t=now/1000;
  const east=45*Math.sin(t/45+s.phase),north=35*Math.cos(t/60+s.phase);
  const vEast=Math.cos(t/45+s.phase),vNorth=-(35/60)*Math.sin(t/60+s.phase);
  const spd=Math.hypot(vEast,vNorth);
  const hdg=(Math.atan2(vEast,vNorth)*180/Math.PI+360)%360;
  return liveMakeFix(s.lat+north/111320,
   s.lon+east/(111320*Math.cos(s.lat*Math.PI/180)),8,s.alt,spd,hdg,now);
+}
+function liveDebugFix(now){return liveDebugFixAt(live.debugSpot,now)}
+/* Keep the simulated room at four people: bots take the spots that
+   neither you nor a real room member hold, and step aside as real
+   friends join. They live in live.members so the map, the member list,
+   Go to and route-to-friend all treat them like anyone else; they are
+   never published to the relay. */
+function liveSyncDebugBots(){
+ if(!live.debug){
+  for(const b of DEBUG_BOTS)live.members.delete(b.id);
+  return;
+ }
+ const now=Date.now();
+ const real=[...live.members.values()].filter(m=>!m.bot);
+ const want=Math.max(0,3-real.length);
+ const taken=new Set([live.debugSpot+1,
+  ...real.map(m=>m.dbg).filter(d=>d>=1&&d<=DEBUG_SPOTS.length)]);
+ const free=DEBUG_SPOTS.map((s,i)=>i+1).filter(n=>!taken.has(n));
+ DEBUG_BOTS.forEach((def,i)=>{
+  if(i>=want||i>=free.length){live.members.delete(def.id);return}
+  const spot=free[i];
+  let m=live.members.get(def.id);
+  if(!m){
+   m={id:def.id,bot:true,name:def.name,color:def.color,off:false,dbgManual:false};
+   live.members.set(def.id,m);
+  }
+  const moved=m.dbg!==spot;
+  m.dbg=spot;m.presence=now;
+  if(moved||!m.fix||now-m.fix.ts>=2000){
+   m.fix=liveDebugFixAt(spot-1,now);
+   if(moved||!m.dispGeo){m.dispGeo=m.fix.geo.slice();m.dispPano=m.fix.pano.slice()}
+  }
+ });
 }
 function liveApplyDebugFix(force){
  if(!live.debug||!live.on)return;
@@ -2519,10 +2569,11 @@ function liveApplyDebugFix(force){
 function liveSetDebugSpot(i,manual){
  live.debugSpot=clamp(i,0,DEBUG_SPOTS.length-1);
  if(manual)live.debugManual=true;
+ liveSyncDebugBots();
  if(live.debug&&live.on){liveApplyDebugFix(true);liveRender();schedule()}
  else liveRender();
 }
-/* Keep up to 3 people on different spots without anyone coordinating:
+/* Keep up to 4 people on different spots without anyone coordinating:
    if another online member already holds my spot, the auto-assigned one
    moves to the lowest free spot (a manual pick wins; between two auto
    picks the larger id moves, so simultaneous joins converge). */
@@ -2530,37 +2581,48 @@ function liveDebugAutoAssign(){
  if(!live.debug||live.debugManual||!live.room||!live.on)return;
  const now=Date.now(),mine=live.debugSpot+1;
  const others=[...live.members.values()]
-  .filter(m=>m.fix&&m.dbg>=1&&m.dbg<=3&&now-m.presence<45000);
+  .filter(m=>!m.bot&&m.fix&&m.dbg>=1&&m.dbg<=DEBUG_SPOTS.length&&now-m.presence<45000);
  const clash=others.filter(m=>m.dbg===mine&&(m.dbgManual||m.id<live.myId));
  if(!clash.length)return;
  const taken=new Set(others.map(m=>m.dbg));
- let next=[1,2,3].find(n=>!taken.has(n));
+ let next=[1,2,3,4].find(n=>!taken.has(n));
  if(!next){
   const count=n=>others.filter(m=>m.dbg===n).length;
-  next=[1,2,3].sort((a,b)=>count(a)-count(b))[0];
+  next=[1,2,3,4].sort((a,b)=>count(a)-count(b))[0];
   if(next===mine)return;
  }
  live.debugSpot=next-1;
+ liveSyncDebugBots();
  liveApplyDebugFix(true);liveRender();schedule();
+}
+function liveRefreshStatusUi(){
+ if(typeof renderToday==='function')renderToday();
+ if(typeof renderChip==='function')renderChip();
+ if(typeof applyListStatus==='function')applyListStatus();
+ if(typeof updatePisteLive==='function')updatePisteLive(true);
 }
 function liveSetDebug(v){
  if(live.debug===v){liveRender();return}
  live.debug=v;live.error='';
  if(live.watch!=null){navigator.geolocation.clearWatch(live.watch);live.watch=null}
  if(v){
-  if(live.on){liveApplyDebugFix(true);liveStartTimer()}
+  /* Simulation on: all four people on the map right away. */
+  if(live.on){liveApplyDebugFix(true);liveSyncDebugBots();liveStartTimer()}
+  else liveStartGps();
  }else if(live.on){
   /* Back to real GPS immediately. */
   live.on=false;live.fix=null;live.dispGeo=null;live.dispPano=null;
   liveStartGps();liveSetFollow(live.follow);
  }
+ liveSyncDebugBots();
+ liveRefreshStatusUi();
  liveRender();schedule();
 }
 function liveStartGps(){
  if(live.on)return;
  if(live.debug){
   live.on=true;live.error='';
-  liveApplyDebugFix(true);
+  liveApplyDebugFix(true);liveSyncDebugBots();
   liveWakeLock();liveStartTimer();liveRender();return;
  }
  if(!navigator.geolocation){
@@ -2591,6 +2653,7 @@ function liveStopGps(keepError){
  if(!keepError)live.error='';
  liveReleaseWake();
  if(live.room)livePublish({v:1,id:live.myId,n:live.name,c:live.color,off:1,ts:Date.now()});
+ liveSyncDebugBots();
  liveRender();schedule();
 }
 function liveSetFollow(v){
@@ -2700,12 +2763,13 @@ function liveConnect(url){
 }
 function liveReceive(obj){
  if(!obj||obj.id===live.myId||typeof obj.id!=='string')return;
+ if(obj.id.startsWith('debug-bot-'))return;
  const now=Date.now();
  const msgKey=obj.id+':'+(obj.ts||0)+':'+(obj.gone?'g':obj.off?'o':obj.hello?'h':'f');
  if(live.seenMsg.has(msgKey))return;
  live.seenMsg.set(msgKey,now);
  if(live.seenMsg.size>300)for(const [k,t] of live.seenMsg)if(now-t>120000)live.seenMsg.delete(k);
- if(obj.gone){live.members.delete(obj.id);liveRender();schedule();return}
+ if(obj.gone){live.members.delete(obj.id);liveSyncDebugBots();liveRender();schedule();return}
  const prev=live.members.get(obj.id)||{};
  const member={...prev,id:obj.id,
   name:String(obj.n||prev.name||'Friend').slice(0,24),
@@ -2722,6 +2786,7 @@ function liveReceive(obj){
  }
  live.members.set(obj.id,member);
  liveDebugAutoAssign();
+ liveSyncDebugBots();
  liveRender();schedule();
 }
 async function liveJoinRoom(code){
@@ -2731,6 +2796,7 @@ async function liveJoinRoom(code){
  if(code.length<8){liveMsg('That room code looks too short — paste the full code.');liveEl('roomCode').focus();return}
  liveMsg('');
  live.name=name;live.code=code;live.room=true;live.members.clear();live.seenMsg.clear();
+ liveSyncDebugBots();
  const derived=await liveDerive(code);
  live.topic=derived.topic;live.key=derived.key;
  live.willPayload=await liveEncode({v:1,id:live.myId,n:name,c:live.color,gone:1,ts:Date.now()});
@@ -2747,7 +2813,7 @@ async function liveLeaveRoom(){
   new Promise(r=>setTimeout(r,700))]);
  live.room=false;
  for(const s of live.sockets){clearTimeout(s.timer);clearInterval(s.ping);try{s.ws&&s.ws.close()}catch(e){}}
- live.sockets=[];live.members.clear();
+ live.sockets=[];live.members.clear();liveSyncDebugBots();
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  liveRender();schedule();
 }
@@ -2780,13 +2846,54 @@ function liveRender(){
   b.setAttribute('aria-pressed',String(+b.dataset.spot===live.debugSpot));
   b.disabled=!live.debug;
  }
- const clash=[...live.members.values()].some(m=>m.fix&&m.dbg===live.debugSpot+1
+ const clash=[...live.members.values()].some(m=>!m.bot&&m.fix&&m.dbg===live.debugSpot+1
   &&Date.now()-m.presence<45000);
  liveEl('debugStatus').textContent=!live.debug
   ?'הדיבאג כבוי — המיקום הוא GPS אמיתי.'
   :'אתה בנקודה '+(live.debugSpot+1)+' · '+spot.name+' ('+spot.sector+')'
    +(live.debugManual?' · נבחרה ידנית':' · נבחרה אוטומטית')
    +(clash?' · שים לב: חבר נוסף על אותה נקודה, בחרו נקודה אחרת':'');
+ /* simulated room roster (all four people, tap to look at one) */
+ const roster=liveEl('debugRoster');
+ if(!live.debug){if(roster.childNodes.length)roster.replaceChildren();live.debugRosterSig=''}
+ else{
+  const people=[{self:true,name:'אתה',color:'#1a73e8',fix:live.on?live.fix:null,dbg:live.debugSpot+1},
+   ...[...live.members.values()].sort((a,b)=>(a.dbg||9)-(b.dbg||9))];
+  const sig=JSON.stringify(people.map(m=>[m.name,m.dbg,m.fix?1:0,
+   m.fix&&live.fix?Math.round(Math.hypot(m.fix.geo[0]-live.fix.geo[0],m.fix.geo[1]-live.fix.geo[1])/100):0]));
+  if(sig!==live.debugRosterSig){
+   live.debugRosterSig=sig;roster.replaceChildren();
+   const head=document.createElement('p');head.className='debugRosterHead';
+   head.textContent='חדר מדומה · '+people.length+' אנשים על ההר · כל המסלולים והמעליות פתוחים';
+   roster.append(head);
+   for(const m of people){
+    const row=document.createElement('button');row.className='member';row.type='button';
+    const avatar=document.createElement('span');avatar.className='avatar';
+    avatar.style.background=m.color;
+    avatar.textContent=(m.name||'?').trim().charAt(0).toUpperCase()||'?';
+    const who=document.createElement('span');who.className='who';
+    const b=document.createElement('b');b.textContent=m.name;
+    const sub=document.createElement('span');
+    const sp=m.dbg?DEBUG_SPOTS[m.dbg-1]:null;
+    const parts=[];
+    if(sp)parts.push('DEBUG '+m.dbg+' · '+sp.name+' ('+sp.sector+') · '+sp.alt.toLocaleString()+' m');
+    if(!m.self&&m.fix&&live.fix)
+     parts.push(liveDistText(Math.hypot(m.fix.geo[0]-live.fix.geo[0],m.fix.geo[1]-live.fix.geo[1]))+' ממך');
+    if(!m.fix)parts.push('המיקום כבוי');
+    sub.textContent=parts.join(' · ');
+    who.append(b,sub);row.append(avatar,who);
+    row.disabled=!m.fix;
+    row.addEventListener('click',()=>{
+     if(!m.fix)return;
+     if(m.self)liveSetFollow(true);
+     else{live.follow=false;liveEl('followMe').checked=false;
+      liveCenterOn(m.fix.geo,m.fix.pano,false,m.fix.near&&m.fix.near.dist)}
+     liveEl('liveSheet').close();liveRender();
+    });
+    roster.append(row);
+   }
+  }
+ }
  if(live.error){status.textContent=live.error;info.textContent=''}
  else if(live.on&&live.fix){
   status.textContent=(live.debug?'DEBUG '+(live.debugSpot+1)+' · '+spot.name+' · ':'You · ')
@@ -2867,15 +2974,16 @@ function liveRender(){
  liveEl('gpsBtn').title=live.debug?'Show my debug location':'Show my location';
  liveEl('gpsBtn').setAttribute('aria-label',liveEl('gpsBtn').title);
  const chip=liveEl('liveChip');
- const showChip=live.on||live.room;
+ const showChip=live.on||live.room||live.debug;
  chip.hidden=!showChip;
  chip.classList.toggle('sharing',live.room&&live.on);
  if(showChip){
   let text;
   if(live.on&&live.fix)text=(live.debug?'DEBUG '+(live.debugSpot+1)+' · ':'You · ')+liveNearText(live.fix);
   else if(live.on)text='Locating…';
+  else if(live.debug)text='DEBUG simulation';
   else text='In room · location off';
-  if(live.room)text+=' · '+(online?online+' friend'+(online===1?'':'s'):'no friends yet');
+  if(live.room||live.debug)text+=' · '+(online?online+' friend'+(online===1?'':'s'):'no friends yet');
   chip.querySelector('span').textContent=text;
  }
 }
@@ -2947,7 +3055,7 @@ function drawLive(){
   liveDrawPerson(live.dispGeo,live.dispPano,{color:'#1a73e8',self:true,acc:live.fix.acc,
    pulse:!matchMedia('(prefers-reduced-motion: reduce)').matches,headingAngle,
    label:live.room?live.name+' (you'+(live.debug?' · DEBUG '+(live.debugSpot+1):'')+')'
-    :(live.debug?'DEBUG '+(live.debugSpot+1):null)});
+    :(live.debug?'You · DEBUG '+(live.debugSpot+1):null)});
  }
 }
 
@@ -2956,6 +3064,7 @@ function liveStartTimer(){
  if(live.timer)return;
  live.timer=setInterval(()=>{
   const now=Date.now();
+  if(live.debug)liveSyncDebugBots();
   if(live.debug&&live.on&&now-live.debugLastFix>=2000)liveApplyDebugFix(false);
   else if(live.debug&&live.on&&live.room)liveMaybePublish(false);
   let moved=false;
@@ -2968,7 +3077,7 @@ function liveStartTimer(){
   }
   if(live.room&&now-live.lastHello>10000)liveHello();
   if(live.on||live.members.size){if(moved||live.on)schedule();liveRender()}
-  if(!live.on&&!live.room){clearInterval(live.timer);live.timer=null}
+  if(!live.on&&!live.room&&!live.debug){clearInterval(live.timer);live.timer=null}
  },500);
 }
 
@@ -3032,6 +3141,8 @@ window.addEventListener('online',()=>{
  for(const s of live.sockets)if(s.state!=='open'&&s.reconnectNow)s.reconnectNow();
  if(live.room)liveHello();
 });
+/* Debug simulation is on by default: all four people on the map at once. */
+if(live.debug)liveStartGps();
 /* Invite link: #room=CODE prefills the join form. */
 if(liveHash.get('room')){
  liveEl('roomCode').value=liveGroupCode(liveHash.get('room'));
@@ -3192,16 +3303,19 @@ async function fetchStatus(force){
  renderTodayUpdated();renderChip();
 }
 function liftClosed(l){
+ if(debugAllOpen())return false;
  if(!exEl('showStatus').checked)return false;
  const st=exStatus.liftById.get(l.id);
  return !!st&&st.open===false;
 }
 function pisteClosed(r){
+ if(debugAllOpen())return false;
  if(!exEl('showStatus').checked)return false;
  const st=exStatus.pisteByRun.get(r.id);
  return !!st&&st.open===false;
 }
 function drawStatusOverlay(w,shownHere){
+ if(debugAllOpen())return;
  if(!exEl('showStatus').checked||!exStatus.data)return;
  for(const r of shownHere){
   const st=exStatus.pisteByRun.get(r.id);
@@ -3314,7 +3428,11 @@ function renderWeather(){
 
 /* ---------- Today panel + chip ---------- */
 function statusCounts(){
- if(!exStatus.data)return null;
+ if(!exStatus.data){
+  if(!debugAllOpen())return null;
+  return {pOpen:runs.length,pTot:runs.length,pShown:runs.length,
+   lOpen:lifts.length,lTot:lifts.length,lShown:lifts.length};
+ }
  let pOpen=0,pTot=0,lOpen=0,lTot=0;
  for(const sec of exStatus.data.sectors){
   if(sec.name==='PEDESTRIANS')continue;
@@ -3323,14 +3441,17 @@ function statusCounts(){
    else if(it.hours){lTot++;if(it.open)lOpen++}
   }
  }
- return {pOpen,pTot:exStatus.data.pistesTotal||pTot,
+ const pTotal=exStatus.data.pistesTotal||pTot,lTotal=exStatus.data.liftsTotal||lTot;
+ if(debugAllOpen())return {pOpen:pTotal,pTot:pTotal,pShown:pTotal,
+  lOpen:lTotal,lTot:lTotal,lShown:lTotal};
+ return {pOpen,pTot:pTotal,
   pShown:exStatus.data.pistesOpen!=null?exStatus.data.pistesOpen:pOpen,
-  lOpen,lTot:exStatus.data.liftsTotal||lTot,
+  lOpen,lTot:lTotal,
   lShown:exStatus.data.liftsOpen!=null?exStatus.data.liftsOpen:lOpen};
 }
 function closingLifts(withinMins){
  const now=parisNow(),out=[];
- if(!exStatus.data)return out;
+ if(debugAllOpen()||!exStatus.data)return out;
  for(const sec of exStatus.data.sectors)for(const it of sec.items){
   if(it.color||!it.hours||!it.open)continue;
   const close=hmToMins(it.hours[1]);
@@ -3346,17 +3467,21 @@ function renderChip(){
  if(!c&&!wx){chip.hidden=true;return}
  chip.hidden=false;
  let text='';
- if(c)text=c.pShown+'/'+c.pTot+' pistes · '+c.lShown+'/'+c.lTot+' lifts';
+ if(c)text=(debugAllOpen()?'DEBUG · ':'')+c.pShown+'/'+c.pTot+' pistes · '+c.lShown+'/'+c.lTot+' lifts';
  if(wx)text+=(text?' · ':'')+Math.round(wx.temp)+'°C Val Claret';
- if(exStatus.data&&Date.now()-exStatus.fetchedAt>20*60000)text+=' · '+agoText(exStatus.fetchedAt);
+ if(exStatus.data&&!debugAllOpen()&&Date.now()-exStatus.fetchedAt>20*60000)text+=' · '+agoText(exStatus.fetchedAt);
  chip.querySelector('span').textContent=text;
- const lia=exStatus.liaison;
+ const lia=debugAllOpen()?null:exStatus.liaison;
  const soon=closingLifts(45);
  chip.classList.toggle('bad',!!lia&&lia.open===false&&parisNow()>9*60&&parisNow()<17*60);
  chip.classList.toggle('warn',!chip.classList.contains('bad')&&(soon.length>0||!!lia&&lia.open===false));
 }
 function renderTodayUpdated(){
  const el=exEl('todayUpdated');
+ if(debugAllOpen()){
+  el.textContent='DEBUG simulation — every piste and lift is shown open; live openings are ignored until debug is off.';
+  return;
+ }
  if(exStatus.loading&&!exStatus.data)el.textContent='Loading live openings…';
  else if(exStatus.data){
   const stale=Date.now()-exStatus.fetchedAt>20*60000;
@@ -3377,12 +3502,14 @@ function renderToday(){
    d.append(b,s);return d};
   sum.append(mk(c.pShown+'/'+c.pTot,'pistes open'),mk(c.lShown+'/'+c.lTot,'lifts open'));
   const lia=exStatus.liaison;
-  if(lia)sum.append(mk(lia.open?'Open':'Closed','Tignes ↔ Val d’Isère link'+(lia.hours?' · '+lia.hours[0]+'–'+lia.hours[1]:''),
-   lia.open?'':'bad'));
+  if(lia){const liaOpen=lia.open||debugAllOpen();
+   sum.append(mk(liaOpen?'Open':'Closed','Tignes ↔ Val d’Isère link'+(lia.hours?' · '+lia.hours[0]+'–'+lia.hours[1]:''),
+   liaOpen?'':'bad'))}
  }
  const cs=exEl('closingSoon');cs.replaceChildren();
  const soon=closingLifts(90);
- if(!exStatus.data)cs.innerHTML='<p class="liveNote" style="margin:0">Loading…</p>';
+ if(debugAllOpen())cs.innerHTML='<p class="liveNote" style="margin:0">DEBUG simulation — all lifts count as open, no closing warnings.</p>';
+ else if(!exStatus.data)cs.innerHTML='<p class="liveNote" style="margin:0">Loading…</p>';
  else if(!soon.length)cs.innerHTML='<p class="liveNote" style="margin:0">No open lift closes in the next 90 minutes.</p>';
  else for(const l of soon.slice(0,10)){
   const row=document.createElement('div');row.className='closeSoon';
@@ -3400,14 +3527,15 @@ function renderToday(){
   const sumEl=document.createElement('summary');
   const nm=document.createElement('span');nm.textContent=SECTOR_MAP[sec.name]||sec.name;
   const cnt=document.createElement('span');cnt.className='cnt';
-  cnt.textContent=(p.length?p.filter(i=>i.open).length+'/'+p.length+' pistes':'')+
-   (p.length&&l.length?' · ':'')+(l.length?l.filter(i=>i.open).length+'/'+l.length+' lifts':'');
+  const dbg=debugAllOpen();
+  cnt.textContent=(p.length?(dbg?p.length:p.filter(i=>i.open).length)+'/'+p.length+' pistes':'')+
+   (p.length&&l.length?' · ':'')+(l.length?(dbg?l.length:l.filter(i=>i.open).length)+'/'+l.length+' lifts':'');
   sumEl.append(nm,cnt);det.append(sumEl);
   const items=document.createElement('div');items.className='items';
-  const sorted=[...sec.items].sort((a,b)=>(a.open===b.open?0:a.open?1:-1));
+  const sorted=dbg?sec.items:[...sec.items].sort((a,b)=>(a.open===b.open?0:a.open?1:-1));
   for(const it of sorted){
    if(!it.color&&!it.hours)continue;
-   const row=document.createElement('div');row.className='sitem'+(it.open?'':' isClosed');
+   const row=document.createElement('div');row.className='sitem'+(dbg||it.open?'':' isClosed');
    const dot=document.createElement('span');dot.className='dot2';
    dot.style.background=it.color?colors[it.color[0].toUpperCase()+it.color.slice(1)]:'#456179';
    const nm2=document.createElement('span');nm2.className='nm';
@@ -3419,8 +3547,8 @@ function renderToday(){
    }
    row.append(dot,nm2);
    if(it.hours){const h=document.createElement('span');h.className='hrs';h.textContent=it.hours[0]+'–'+it.hours[1];row.append(h)}
-   const st=document.createElement('span');st.className='st '+(it.open?'open':'closed');
-   st.textContent=it.open?'Open':'Closed';row.append(st);
+   const st=document.createElement('span');st.className='st '+(dbg||it.open?'open':'closed');
+   st.textContent=dbg||it.open?'Open':'Closed';row.append(st);
    items.append(row);
   }
   det.append(items);wrap.append(det);
@@ -3542,13 +3670,14 @@ let pisteLiveShownFor=null;
 function updatePisteLive(force){
  const box=exEl('pisteLive');
  if(!selected){box.hidden=true;pisteLiveShownFor=null;return}
- const key=selected.id+':'+(exStatus.fetchedAt||0)+':'+(live.fix?1:0);
+ const key=selected.id+':'+(exStatus.fetchedAt||0)+':'+(live.fix?1:0)+':'+(live.debug?1:0);
  if(!force&&key===pisteLiveShownFor)return;
  pisteLiveShownFor=key;
  box.replaceChildren();box.hidden=false;
  const st=exStatus.pisteByRun.get(selected.id);
  const pill=document.createElement('span');
- if(st){pill.className='st'+(st.open?'':' closed');pill.textContent=st.open?'Open today':'Closed today'}
+ if(debugAllOpen()){pill.className='st';pill.textContent='Open today · DEBUG'}
+ else if(st){pill.className='st'+(st.open?'':' closed');pill.textContent=st.open?'Open today':'Closed today'}
  else{pill.className='st unknown';pill.textContent=exStatus.data?'No live status':'Live status loading…'}
  box.append(pill);
  if(st&&st.msg){
@@ -3757,7 +3886,7 @@ function dijkstra(startGeo,destGeo,excludeLifts,allowedColors,destRadius){
    if(e.kind==='lift'){
     if(excludeLifts&&excludeLifts.has(e.liftId))continue;
     const st=exStatus.liftById.get(e.liftId);
-    if(st&&st.open===false)continue;
+    if(st&&st.open===false&&!debugAllOpen())continue;
    }
    const nd=du+e.cost;
    if(nd<(dist.get(e.to)??Infinity)){
@@ -3850,7 +3979,7 @@ function computeRoute(dest){
   }
  }
  let rerouted=false;
- if(lateLifts.size){
+ if(lateLifts.size&&!debugAllOpen()){
   const alt=dijkstra(startGeo,dest.geo,lateLifts,allowed,dest.radius);
   if(alt){result=alt;steps=routeSteps(alt);rerouted=true}
  }
@@ -3901,11 +4030,12 @@ function renderRouteCard(){
   if(s.kind==='lift'){
    if(s.walkDist)bits.push('walk '+liveDistText(s.walkDist)+' to the lift');
    const st=exStatus.liftById.get(s.liftId);
-   if(st&&st.hours)bits.push('closes '+st.hours[1]);
+   if(debugAllOpen())bits.push('open · DEBUG');
+   else if(st&&st.hours)bits.push('closes '+st.hours[1]);
    else if(st)bits.push(st.open?'open':'closed');
   }
   if(s.kind==='walk')bits.push(liveDistText(s.dist));
-  const closedPiste=s.kind==='ski'&&s.track!=null&&exStatus.pisteByRun.get(s.track)?.open===false;
+  const closedPiste=!debugAllOpen()&&s.kind==='ski'&&s.track!=null&&exStatus.pisteByRun.get(s.track)?.open===false;
   if(closedPiste)bits.push('CLOSED today');
   small.textContent=bits.join(' · ');
   if(closedPiste)small.style.color='#d62440';
@@ -3918,7 +4048,7 @@ function renderRouteCard(){
  const warns=[];let bad=false;
  const nowParis=parisNow();
  for(const s of steps){
-  if(s.kind!=='lift')continue;
+  if(s.kind!=='lift'||debugAllOpen())continue;
   const st=exStatus.liftById.get(s.liftId);
   if(st&&st.hours){
    const close=hmToMins(st.hours[1]),arrive=nowParis+s.depart/60;
@@ -3926,10 +4056,10 @@ function renderRouteCard(){
    else if(close!=null&&close-arrive<25)warns.push('Tight: '+s.label+' closes at '+st.hours[1]+', you reach it ~'+minsText(arrive)+'.');
   }
  }
- const closedNames=steps.filter(s=>s.kind==='ski'&&s.track!=null&&exStatus.pisteByRun.get(s.track)?.open===false).map(s=>s.label);
+ const closedNames=debugAllOpen()?[]:steps.filter(s=>s.kind==='ski'&&s.track!=null&&exStatus.pisteByRun.get(s.track)?.open===false).map(s=>s.label);
  if(closedNames.length){warns.push('Closed today on this route: '+[...new Set(closedNames)].join(', ')+'.');bad=true}
  const lia=exStatus.liaison;
- if(lia&&lia.open===false&&steps.some(s=>s.kind==='lift'))warns.push('The Tignes ↔ Val d’Isère link is reported closed — double-check before committing.');
+ if(!debugAllOpen()&&lia&&lia.open===false&&steps.some(s=>s.kind==='lift'))warns.push('The Tignes ↔ Val d’Isère link is reported closed — double-check before committing.');
  const warnEl=exEl('routeWarn');
  warnEl.hidden=!warns.length;
  warnEl.className=bad?'bad':'';
@@ -4459,6 +4589,7 @@ exEl('offlineBtn').addEventListener('click',async()=>{
 /* ---------- proactive closing warning ---------- */
 let lastWarnAt=0,lastWarnKey='';
 function closingWarningCheck(){
+ if(debugAllOpen())return;
  const now=parisNow();
  if(!live.fix||now<13*60+30||now>17*60+45)return;
  if(Date.now()-lastWarnAt<25*60000)return;
