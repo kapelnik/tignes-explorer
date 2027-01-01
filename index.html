@@ -1186,7 +1186,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label><input type="checkbox" id="showStatus" checked>Live open / closed</label>
 <label><input type="checkbox" id="showEat">Restaurants &amp; bars</label>
 <label><input type="checkbox" id="showWc">Toilets &amp; water</label>
-<div id="buildStamp">Build 2027-01-01 · Pocket fix · sim 15 s/step</div>
+<div id="buildStamp">Build 2027-01-01 · clear next-step buzzes</div>
 </div>
 <div class="floating zooms">
 <button id="homeMap" class="glass icon" title="Show all pistes" aria-label="Show all pistes"><svg><use href="#home"/></svg></button>
@@ -4967,17 +4967,27 @@ async function pocketNotify(title,body,tag){
  try{new Notification(title,opts);return true}
  catch(e){pocketLog('Notification failed: '+e.message);return false}
 }
+/* One glance on the watch must say what the step IS: kind first,
+   then the name — "🔵 Blue · Génépy", "🚠 Tufs lift", "🚶 Walk 250 m".
+   A lift you still have to walk to says so: "🚶 300 m → 🚠 Tufs lift". */
+const stepDots={Green:'🟢',Blue:'🔵',Red:'🔴',Black:'⚫'};
+const stepShort=s=>{
+ if(s.kind==='ski')return (stepDots[s.color]||'⛷')+' '+s.color+' · '+s.label;
+ if(s.kind==='lift'){
+  const lift='🚠 '+s.label.replace(' (down)',' ↓');
+  return s.walkDist>=80?'🚶 '+liveDistText(s.walkDist)+' → '+lift:lift;
+ }
+ return '🚶 Walk '+liveDistText(s.dist||0);
+};
 function pocketNotifyCurrent(prefix){
  if(!currentRoute)return;
  const p=currentRoute.progress,idx=p?p.idx:0;
  const s=currentRoute.steps[idx],next=currentRoute.steps[idx+1];
  if(!s)return;
- const mins=p?Math.max(1,Math.round(p.remainingSec/60))
-  :Math.max(1,Math.round(currentRoute.totalSec/60));
- pocketNotify((prefix?prefix+' · ':'')+'Step '+(idx+1)+'/'+
-  currentRoute.steps.length+': '+stepLabel(s),
-  (next?'Then '+stepLabel(next)+' ('+stepKindText(next)+')':'Last step')+
-  ' · ~'+mins+' min to '+currentRoute.dest.label,'pocket-step');
+ pocketNotify(stepShort(s),
+  (next?'Next: '+stepShort(next):'Last step → ★ '+currentRoute.dest.label)+
+  ' · '+(idx+1)+'/'+currentRoute.steps.length+
+  (prefix?' · '+prefix:''),'pocket-step');
 }
 function pocketTryResume(){
  if(!pocket.on||!pocket.audio||!pocket.audio.paused)return;
@@ -5060,7 +5070,7 @@ async function pocketStart(){
   pocketNotify('⌚ Pocket test on',
    'Lock the phone and pocket it. A buzz every 15 s if it stays alive.',
    'pocket-test');
- else pocketNotifyCurrent('Pocket on — lock the phone');
+ else pocketNotifyCurrent('Pocket on');
  exToast('⌚ <b>Pocket mode on</b> — lock the phone, the watch buzzes each step',false,5000);
  pocketRender();
  return true;
@@ -5158,7 +5168,7 @@ async function pocketTestBuzz(){
    :'Notifications need the home-screen app (iOS 16.4+)',true,6000);
   pocketRender();return;
  }
- if(currentRoute&&currentRoute.active)pocketNotifyCurrent('⌚ Test buzz');
+ if(currentRoute&&currentRoute.active)pocketNotifyCurrent('Test');
  else pocketNotify('⌚ Test buzz','If the watch buzzed, notifications reach it.','pocket-test');
  exToast('Test buzz sent — check the watch',false,3500);
 }
@@ -5261,8 +5271,6 @@ exEl('pocketSimBtn').addEventListener('click',routeSimToggle);
    The steps window collapses so the map stays visible; the strip shows the
    step you are on, what comes next, and time/distance left, updated from
    your GPS position projected onto the route. */
-const stepLabel=s=>s.kind==='walk'?'Walk / traverse':s.label;
-const stepKindText=s=>s.kind==='ski'?s.color+' piste':s.kind==='lift'?(s.down?'lift down':'lift'):'walk';
 function hideRouteUI(){exEl('routeCard').hidden=true;exEl('routeBubble').hidden=true;refreshViaBtn()}
 function applyRouteCardState(){
  const card=exEl('routeCard'),bubble=exEl('routeBubble');
@@ -5358,8 +5366,9 @@ function updateRouteProgress(){
  const prevIdx=currentRoute.prevStepIdx;
  if(currentRoute.active&&prevIdx!=null&&idx>prevIdx&&!done){
   const next=steps[idx+1];
-  exToast('<b>Step '+(idx+1)+' of '+steps.length+':</b> '+exEsc(stepLabel(s))+
-   (next?' · then '+exEsc(stepLabel(next)):' · last step to '+exEsc(dest.label)),false,6000);
+  exToast('<b>'+exEsc(stepShort(s))+'</b>'+
+   (next?' · next '+exEsc(stepShort(next)):' · last step → ★ '+exEsc(dest.label))+
+   ' · '+(idx+1)+'/'+steps.length,false,6000);
   if(navigator.vibrate)navigator.vibrate([70,50,70]);
   if(pocket.on||routeSim.on)pocketNotifyCurrent();
   if(!currentRoute.collapsed){
@@ -5372,7 +5381,7 @@ function updateRouteProgress(){
   exToast('★ <b>Arrived at '+exEsc(dest.label)+'</b>',false,7000);
   if(navigator.vibrate)navigator.vibrate([90,60,90]);
   if(pocket.on){
-   pocketNotify('★ Arrived at '+dest.label,'Route complete. Pocket mode off.','pocket-done');
+   pocketNotify('★ '+dest.label,'Done · pocket off','pocket-done');
    simStop();pocketStop('Arrived — pocket mode off',true);
   }
  }
@@ -5384,16 +5393,15 @@ function updateRouteProgress(){
   const stepLeftM=currentRoute.stepLens[idx]*(1-stepFrac);
   if(!offRoute&&nextStep&&stepLeftM<200&&currentRoute.pocketWarnedIdx!==idx){
    currentRoute.pocketWarnedIdx=idx;
-   pocketNotify('In ~'+Math.max(20,Math.round(stepLeftM/10)*10)+' m: '+
-    stepLabel(nextStep),
-    'Step '+(idx+2)+' of '+steps.length+' ('+stepKindText(nextStep)+
-    ') · then '+(steps[idx+2]?stepLabel(steps[idx+2]):dest.label),'pocket-step');
+   pocketNotify('In '+Math.max(20,Math.round(stepLeftM/10)*10)+' m → '+
+    stepShort(nextStep),
+    (steps[idx+2]?'Then: '+stepShort(steps[idx+2]):'Then: ★ '+dest.label)+
+    ' · '+(idx+2)+'/'+steps.length,'pocket-step');
   }
   if(offRoute&&prev&&!prev.offRoute&&Date.now()-pocket.lastOffNotify>180000){
    pocket.lastOffNotify=Date.now();
-   pocketNotify('⚠ Off route by ~'+liveDistText(offDist),
-    'Step '+(idx+1)+' of '+steps.length+': '+stepLabel(s)+
-    ' · unlock to recalculate','pocket-off');
+   pocketNotify('⚠ Off route ~'+liveDistText(offDist),
+    stepShort(s)+' · '+(idx+1)+'/'+steps.length+' · unlock phone','pocket-off');
   }
  }
  /* compact strip text */
@@ -5405,17 +5413,17 @@ function updateRouteProgress(){
   subEl.textContent='Route complete · tap ✕ to clear it';
  }else if(offRoute){
   mainEl.innerHTML='⚠ Off route by ~'+exEsc(liveDistText(offDist));
-  subEl.innerHTML='Step '+(idx+1)+' of '+steps.length+': <b>'+exEsc(stepLabel(s))+
-   '</b> · recalculate from here?';
+  subEl.innerHTML='<b>'+exEsc(stepShort(s))+'</b> · '+(idx+1)+'/'+steps.length+
+   ' · recalculate from here?';
  }else{
   const stepLeft=currentRoute.stepLens[idx]*(1-stepFrac);
-  mainEl.innerHTML='<span class="stepNo" style="color:'+stepColor(s)+'">Step '+(idx+1)+'/'+steps.length+'</span> · '+
-   exEsc(stepLabel(s))+' <small>('+exEsc(stepKindText(s))+')</small>';
+  mainEl.innerHTML='<span class="stepNo" style="color:'+stepColor(s)+'">'+(idx+1)+'/'+steps.length+'</span> · '+
+   exEsc(stepShort(s));
   const next=steps[idx+1];
   subEl.innerHTML=(next
-    ?'Then <b>'+exEsc(stepLabel(next))+'</b> · '+exEsc(liveDistText(stepLeft))+' left on this step'
-    :'Last step · '+exEsc(liveDistText(stepLeft))+' to '+exEsc(dest.label))+
-   ' · <b>'+minsLeft+' min</b> left · arrive ~'+arriveTxt;
+    ?'Next: <b>'+exEsc(stepShort(next))+'</b> · in '+exEsc(liveDistText(stepLeft))
+    :'Last step · '+exEsc(liveDistText(stepLeft))+' to ★ '+exEsc(dest.label))+
+   ' · <b>'+minsLeft+' min</b> · ~'+arriveTxt;
  }
  barEl.style.width=(done?100:clamp(cum/currentRoute.totalLen*100,0,100)).toFixed(1)+'%';
  barEl.style.background=done?'#0d914e':stepColor(s);
@@ -5473,9 +5481,9 @@ exEl('routeSetBtn').addEventListener('click',()=>{
   updateRouteProgress();
   const p=currentRoute.progress,s=currentRoute.steps[p?p.idx:0];
   exToast('Route set to <b>'+exEsc(currentRoute.dest.label)+'</b>'+
-   (s?' · step '+((p?p.idx:0)+1)+': '+exEsc(stepLabel(s)):'')+
+   (s?' · '+exEsc(stepShort(s)):'')+
    (pocket.on?'':' · ⌚ Pocket for watch updates'),false,4500);
-  if(pocket.on)pocketNotifyCurrent('Route set — lock the phone');
+  if(pocket.on)pocketNotifyCurrent('Route set');
   if(navigator.vibrate)navigator.vibrate(40);
   startRouteAnim();
  }else{
