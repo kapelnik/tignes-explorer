@@ -1,6 +1,6 @@
 // Tignes Explorer offline shell. Must sit next to index.html so its scope
 // covers the home-screen start URL.
-const CACHE = 'tignes-explorer-v23';
+const CACHE = 'tignes-explorer-v24';
 const CORE = ['./', 'index.html'];
 
 self.addEventListener('install', (event) => {
