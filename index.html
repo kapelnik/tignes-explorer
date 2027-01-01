@@ -1200,7 +1200,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label><input type="checkbox" id="showStatus" checked>Live open / closed</label>
 <label><input type="checkbox" id="showEat">Restaurants &amp; bars</label>
 <label><input type="checkbox" id="showWc">Toilets &amp; water</label>
-<div id="buildStamp">Build 2027-01-01 · Next step only</div>
+<div id="buildStamp">Build 2027-01-01 · Icons + walk to</div>
 </div>
 <div class="floating zooms">
 <button id="homeMap" class="glass icon" title="Show all pistes" aria-label="Show all pistes"><svg><use href="#home"/></svg></button>
@@ -4995,23 +4995,32 @@ const stepShort=s=>{
 };
 /* Watch notifications are two lines, nothing else:
      Next step:
-     Tufs lift
-   The step line still says what it is — "Blue Génépy", "Tufs lift",
-   "Walk 250 m" — with no counter, no following step, no prefix. */
-const stepNotifyText=s=>{
- if(s.kind==='ski')return ((s.color||'')+' '+(s.label||'')).trim();
+     🚠 Tufs lift
+   The step line leads with its icon — piste color dot, lift, walk —
+   "🔵 Blue Génépy", "🚠 Tufs lift" — with no counter and no extra
+   text. A walk also says where to: the next lift/piste, or the
+   destination on the final walk — "🚶 Walk 250 m → 🚠 Tufs lift",
+   "🚶 Walk 250 m → ★ Val Claret". */
+const stepNotifyText=(s,after,destLabel)=>{
+ if(s.kind==='ski')
+  return (stepDots[s.color]||'⛷')+' '+((s.color||'')+' '+(s.label||'')).trim();
  if(s.kind==='lift'){
-  const lift=(s.label||'Lift').replace(' (down)',' ↓');
-  return s.walkDist>=80?'Walk '+liveDistText(s.walkDist)+' → '+lift:lift;
+  const lift='🚠 '+(s.label||'Lift').replace(' (down)',' ↓');
+  return s.walkDist>=80?'🚶 '+liveDistText(s.walkDist)+' → '+lift:lift;
  }
- return 'Walk '+liveDistText(s.dist||0);
+ const target=(after||[]).find(x=>x.kind==='lift'||
+  (x.kind==='ski'&&!(x.track>=500)&&x.label));
+ const to=target?stepNotifyText(target):destLabel?'★ '+destLabel:'';
+ return '🚶 Walk '+liveDistText(s.dist||0)+(to?' → '+to:'');
 };
 function pocketNotifyCurrent(){
  if(!currentRoute)return;
  const p=currentRoute.progress,idx=p?p.idx:0;
  const s=currentRoute.steps[idx];
  if(!s)return;
- pocketNotify('Next step:',stepNotifyText(s),'pocket-step');
+ pocketNotify('Next step:',
+  stepNotifyText(s,currentRoute.steps.slice(idx+1),
+   currentRoute.dest&&currentRoute.dest.label),'pocket-step');
 }
 function pocketTryResume(){
  if(!pocket.on||!pocket.audio||!pocket.audio.paused)return;
@@ -5423,11 +5432,13 @@ function updateRouteProgress(){
   const stepLeftM=currentRoute.stepLens[idx]*(1-stepFrac);
   if(!offRoute&&nextStep&&stepLeftM<200&&currentRoute.pocketWarnedIdx!==idx){
    currentRoute.pocketWarnedIdx=idx;
-   pocketNotify('Next step:',stepNotifyText(nextStep),'pocket-step');
+   pocketNotify('Next step:',
+    stepNotifyText(nextStep,steps.slice(idx+2),dest.label),'pocket-step');
   }
   if(offRoute&&prev&&!prev.offRoute&&Date.now()-pocket.lastOffNotify>180000){
    pocket.lastOffNotify=Date.now();
-   pocketNotify('Off route:',stepNotifyText(s),'pocket-off');
+   pocketNotify('Off route:',
+    stepNotifyText(s,steps.slice(idx+1),dest.label),'pocket-off');
   }
  }
  /* compact strip text */
