@@ -1083,10 +1083,9 @@ body{background:#0a74c0}
    stay on the map; everything else lives in the drawer. Native-app
    pattern — frosted grouped list sliding over a dimmed map. */
 #menuBtn{left:var(--gap);top:calc(var(--gap) + env(safe-area-inset-top,0px));z-index:6;
- width:48px;height:48px;border-radius:50%;justify-content:center;color:#fff;
- background:linear-gradient(180deg,#333338,#1b1b1e 55%,#141416);
- box-shadow:0 4px 14px #0b2a4f40,0 1px 3px #11273c33,inset 0 1px 0 #ffffff2e,inset 0 -1px 0 #00000066}
-#menuBtn:hover{background:linear-gradient(180deg,#3a3a40,#202024 55%,#171719)}
+ width:48px;height:48px;border-radius:50%;justify-content:center;color:var(--ink);
+ background:#fff;box-shadow:0 3px 12px #0b2a4f24,0 1px 3px #11273c18}
+#menuBtn:hover{background:#eef4f9}
 #menuBtn svg{width:30px;height:30px;stroke-width:1.8}
 #railHead{display:flex;align-items:center;gap:8px}
 #railHead #inputWrap{flex:1;min-width:0}
@@ -1297,7 +1296,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label><input type="checkbox" id="showStatus" checked>Live open / closed</label>
 <label><input type="checkbox" id="showEat">Restaurants &amp; bars</label>
 <label><input type="checkbox" id="showWc">Toilets &amp; water</label>
-<div id="buildStamp">Build 2027-01-01 · Menu, Routes &amp; Stop</div>
+<div id="buildStamp">Build 2027-01-01 · Round menu button</div>
 </div>
 <button class="glass icon" id="gpsBtn" title="Show my location" aria-label="Show my location" aria-pressed="false"><svg><use href="#target"/></svg></button>
 <div id="menuScrim" hidden></div>
