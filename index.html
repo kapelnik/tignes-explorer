@@ -807,6 +807,22 @@ h1 em{font-style:normal;font-weight:480;color:#6485a4}
 #liftCard h3 svg{width:20px;height:20px;flex:none;color:#366083}
 #liftRouteBtn{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;font-size:15px}
 #liftRouteBtn svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+/* Add to route: shown on a tapped piste while a route is on screen */
+#viaBtn{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;min-height:48px;padding:8px 12px;font-size:15.5px;font-weight:700;border-radius:12px;grid-column:1;line-height:1.25;text-align:center}
+#viaBtn[hidden]{display:none}
+#viaBtn svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#viaBtn small{font-weight:600;opacity:.85;font-size:12.5px}
+#viaBtn:active{filter:brightness(.94)}
+#viaBtn:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+#viaBtn.onRoute{background:#e4f6ef;color:#0b5c38;cursor:default}
+#viaBtn.remove{background:#fff4df;color:#824800}
+#routeVia{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+#routeVia[hidden]{display:none}
+.viaChip{display:inline-flex;align-items:center;gap:2px;background:#eef5ff;color:#0b2f57;border-radius:20px;padding:4px 6px 4px 11px;font-size:13px;font-weight:650}
+.viaChip button{color:#065dca;font-weight:800;font-size:13px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.viaChip button:active{background:#d7e6f6}
+.viaNote{font-size:12px;color:#5e7184}
+#routeCard.collapsed #routeVia{display:none}
 #routeMeta{font-size:13px;color:#456179;margin-top:3px;line-height:1.5}
 #routeMeta b{color:#143350}
 #routeSteps{margin-top:9px;max-height:32dvh;overflow-y:auto;overscroll-behavior:contain;min-height:0}
@@ -867,7 +883,7 @@ h1 em{font-style:normal;font-weight:480;color:#6485a4}
 /* Map first: in full-screen mode the piste card floats over the map
    instead of shrinking it; the map keeps the whole screen behind it. */
 #app.wide{grid-template-rows:minmax(0,1fr)}
-#app.wide #details:not([hidden]){position:fixed;left:var(--gap);right:auto;z-index:7;display:block;
+#app.wide #details:not([hidden]){position:fixed;left:var(--gap);right:auto;z-index:9;display:block;
  bottom:calc(var(--gap) + 52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
  width:min(404px,calc(100vw - 2*var(--gap)));max-height:min(46dvh,540px);overflow-y:auto;
  border-radius:16px;padding:13px 15px 11px;background:#fffffff2;backdrop-filter:blur(10px)}
@@ -1135,7 +1151,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label><input type="checkbox" id="showStatus" checked>Live open / closed</label>
 <label><input type="checkbox" id="showEat">Restaurants &amp; bars</label>
 <label><input type="checkbox" id="showWc">Toilets &amp; water</label>
-<div id="buildStamp">Build 2027-01-01 · tap a lift to route to its bottom</div>
+<div id="buildStamp">Build 2027-01-01 · Add to route via a piste</div>
 </div>
 <div class="floating zooms">
 <button id="homeMap" class="glass icon" title="Show all pistes" aria-label="Show all pistes"><svg><use href="#home"/></svg></button>
@@ -1171,6 +1187,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <section id="routeCard" class="glass" hidden aria-label="Route">
 <h3><span id="routeTitle"></span><button class="x" id="routeToggle" aria-expanded="true" aria-label="Minimize route steps" title="Minimize route steps"><svg><use href="#down"/></svg></button><button class="x" id="routeClose" aria-label="Clear route" title="Clear route"><svg><use href="#close"/></svg></button></h3>
 <p id="routeMeta"></p>
+<div id="routeVia" hidden></div>
 <div id="routeNow" title="Tap to show all steps"><div id="routeNowMain"></div><div id="routeNowSub"></div><div id="routeProgress" aria-hidden="true"><i></i></div></div>
 <div class="routeColors" data-route-colors role="group" aria-label="Piste colors allowed on this route"></div><div id="routeSteps"></div><p id="routeWarn" hidden></p>
 <div id="routeActions"><button id="routeSetBtn" aria-pressed="false">Set route</button><button id="routeRecalcBtn" hidden>Recalculate</button></div>
@@ -1180,6 +1197,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button class="icon" id="focus" title="Zoom to selected piste" aria-label="Zoom to selected piste"><svg><use href="#target"/></svg></button>
 <button class="icon" id="closeCard" title="Clear selection" aria-label="Clear selection"><svg><use href="#close"/></svg></button></div>
 <div id="metrics"></div>
+<button id="viaBtn" class="livePrimary" hidden></button>
 <button id="liftSummary" aria-haspopup="dialog"><svg><use href="#liftIcon"/></svg><span id="liftLabel">Lifts</span><strong id="liftName"></strong><svg><use href="#down"/></svg></button>
 <div id="pisteLive" hidden></div>
 <div id="cardActions">
@@ -1273,7 +1291,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p>Tap the target button or <b>Live</b> to put your GPS dot on the map, with the nearest piste. The panorama is schematic, so the dot is approximate there; in <b>Routes → Terrain</b> it sits on the geographic tracks. In <b>Live</b> you can also create a room and send its code to friends: everyone who joins with the code sees each other live, with no account. Sharing works only while the app is open on screen — iPhone blocks background location for web apps — so for always-on sharing with the screen closed, use Find My or WhatsApp live location alongside. For now, <b>Live</b> also has a temporary amber <b>debug simulation</b> (on by default): you plus three simulated friends appear on four high, far-apart mountain spots as if you were all in the same room, and every piste and lift counts as open, so the whole app can be tested from home; turn it off there to use real GPS and live openings.</p>
 <h3>Today, offline &amp; getting home</h3>
 <p>Tap <b>Today</b> for live lift and piste openings for the whole domain (closed pistes fade on the map and in the list; closed lifts turn red), closing times, and weather, wind and snow by sector. Restaurants, bars, toilets and drinking water from OpenStreetMap are off by default so they do not cover the map; turn them on under map layers if you want them, then tap an icon.</p>
-<p>Tap <b>Go to</b> to route from your GPS to a friend, a village, a lift station or the meeting point. Choose which piste colors are allowed (green, blue, red, black) at the top — lifts and short walks are always allowed. Zoom in and you can also tap a village label or a lift line directly on the map — tapping a lift offers routing to its bottom station — as well as a friend or the meeting flag. Green and blue pistes are allowed by default; add red or black if you want them, and the choice is remembered. The route warns if a lift on the way closes before you reach it. Tap <b>Set route</b> and the steps window shrinks to a small circle on the side of the map, showing the step you are on (for example 2/7) so the map stays clear: it follows you and announces each new step as you finish the previous one. Tap the circle to reopen the full steps window any time; the chevron in the window minimizes it back to the circle, and ✕ clears the route. Quick messages (“מחכה למעלה”, “יורד עכשיו”…) go to everyone in the room.</p>
+<p>Tap <b>Go to</b> to route from your GPS to a friend, a village, a lift station or the meeting point. Choose which piste colors are allowed (green, blue, red, black) at the top — lifts and short walks are always allowed. Zoom in and you can also tap a village label or a lift line directly on the map — tapping a lift offers routing to its bottom station — as well as a friend or the meeting flag. Green and blue pistes are allowed by default; add red or black if you want them, and the choice is remembered. The route warns if a lift on the way closes before you reach it. Tap <b>Set route</b> and the steps window shrinks to a small circle on the side of the map, showing the step you are on (for example 2/7) so the map stays clear: it follows you and announces each new step as you finish the previous one. Tap the circle to reopen the full steps window any time; the chevron in the window minimizes it back to the circle, and ✕ clears the route. While a route is on screen, tap any piste that is not on it and choose <b>Add to route</b> to move the route so it passes through that piste on the way to your destination — even if its color is not allowed; tap the piste again, or the ✕ next to its name in the route window, to take it back out. Quick messages (“מחכה למעלה”, “יורד עכשיו”…) go to everyone in the room.</p>
 <p>For the mountain with no signal: open <b>Today → Download for offline</b> on Wi-Fi and keep the app on your home screen. The map, piste data, places and routing work offline; live openings, weather and friends need a connection, and the last downloaded status stays visible with its time.</p>
 <h3>Winter 2026/27 · Coverage</h3>
 <p>The <a href="https://en.tignes.net/skiing/ski-area/lifts-and-pistes-live-opening" target="_blank" rel="noopener">Tignes</a> and <a href="https://www.valdisere.com/en/val-disere-in-winter/skiing-winter-fun/ski-map/" target="_blank" rel="noopener">Val d’Isère</a> winter lists agree on 157 downhill entries. Select <b>Winter list only</b> under layers to limit the app to those runs. The list includes temporarily closed pistes.</p>
@@ -1534,6 +1552,7 @@ on('liftOptions','click',e=>{
 });
 on('onlyRun','click',()=>{$('access').close();$('focus').click()});
 function updateDetails(){
+ if(window.refreshViaBtn)window.refreshViaBtn();
  const r=selected; $('details').hidden=!r;$('hint').hidden=!!r;
  if(!r)return;
  $('title').textContent=r.name;$('title').classList.toggle('long',r.name.length>20);
@@ -4191,41 +4210,55 @@ function startRoute(dest){
 function computeRoute(dest){
  const startGeo=live.fix.geo;
  const allowed=new Set(allowedRouteColors);
- let result=dijkstra(startGeo,dest.geo,null,allowed,dest.radius);
- if(!result){
-  /* A route exists, just not on the chosen colors: keep the choice,
-     reopen Go to so another color can be allowed and retried. */
-  if(allowed.size<ROUTE_COLORS.length&&dijkstra(startGeo,dest.geo,null,null,dest.radius)){
-   goPendingDest=dest;goStationChoices=null;
-   goMsgText='No route to '+dest.label+' using '+routeColorText()+
-    '. Allow another piste color above, then tap “Route to '+dest.label+'”.';
-   openGoSheet();
+ let steps,totalSec,rerouted=false,viaWidened=false;
+ if(dest.vias&&dest.vias.length){
+  /* Route through the piste(s) added with "Add to route": ski each
+     added piste, with ordinary routing before, between and after. */
+  const via=viaRouteResult(startGeo,dest,allowed);
+  if(!via){
+   exToast('No route to '+exEsc(dest.label)+' via '+
+    exEsc(dest.vias.map(v=>v.name).join(' and '))+
+    ' from here. Check signs and lift status.',true,6000);
    return false;
   }
-  exToast('No piste/lift route found to '+exEsc(dest.label)+' from here. Check signs and lift status.',true,6000);
-  return false;
- }
- let steps=routeSteps(result);
- /* if a lift on the way will have closed by arrival, try without it */
- const nowParis=parisNow();
- const lateLifts=new Set();
- for(const s of steps){
-  if(s.kind!=='lift')continue;
-  const st=exStatus.liftById.get(s.liftId);
-  if(st&&st.hours){
-   const close=hmToMins(st.hours[1]);
-   if(close!=null&&nowParis+s.depart/60>close)lateLifts.add(s.liftId);
+  steps=via.steps;totalSec=via.totalSec;viaWidened=via.widened;
+ }else{
+  let result=dijkstra(startGeo,dest.geo,null,allowed,dest.radius);
+  if(!result){
+   /* A route exists, just not on the chosen colors: keep the choice,
+      reopen Go to so another color can be allowed and retried. */
+   if(allowed.size<ROUTE_COLORS.length&&dijkstra(startGeo,dest.geo,null,null,dest.radius)){
+    goPendingDest=dest;goStationChoices=null;
+    goMsgText='No route to '+dest.label+' using '+routeColorText()+
+     '. Allow another piste color above, then tap “Route to '+dest.label+'”.';
+    openGoSheet();
+    return false;
+   }
+   exToast('No piste/lift route found to '+exEsc(dest.label)+' from here. Check signs and lift status.',true,6000);
+   return false;
   }
- }
- let rerouted=false;
- if(lateLifts.size&&!debugAllOpen()){
-  const alt=dijkstra(startGeo,dest.geo,lateLifts,allowed,dest.radius);
-  if(alt){result=alt;steps=routeSteps(alt);rerouted=true}
+  steps=routeSteps(result);
+  /* if a lift on the way will have closed by arrival, try without it */
+  const nowParis=parisNow();
+  const lateLifts=new Set();
+  for(const s of steps){
+   if(s.kind!=='lift')continue;
+   const st=exStatus.liftById.get(s.liftId);
+   if(st&&st.hours){
+    const close=hmToMins(st.hours[1]);
+    if(close!=null&&nowParis+s.depart/60>close)lateLifts.add(s.liftId);
+   }
+  }
+  if(lateLifts.size&&!debugAllOpen()){
+   const alt=dijkstra(startGeo,dest.geo,lateLifts,allowed,dest.radius);
+   if(alt){result=alt;steps=routeSteps(alt);rerouted=true}
+  }
+  totalSec=result.totalSec;
  }
  /* Re-routing to the same destination object (color change, recalculate,
     a friend who moved) keeps the set/minimized state and the view. */
  const keepState=!!(currentRoute&&currentRoute.dest===dest);
- currentRoute={dest,steps,totalSec:result.totalSec,rerouted,computedAt:Date.now(),animUntil:Date.now()+60000,allowedColors:[...allowed],
+ currentRoute={dest,steps,totalSec,rerouted,viaWidened,computedAt:Date.now(),animUntil:Date.now()+60000,allowedColors:[...allowed],
   active:keepState&&currentRoute.active,collapsed:keepState&&currentRoute.collapsed,
   progress:null,lastCum:0,prevStepIdx:null,arrivedNotified:false};
  renderRouteCard();
@@ -4257,6 +4290,24 @@ function renderRouteCard(){
  exEl('routeMeta').innerHTML='<b>'+Math.round(totalSec/60)+' min</b> · arrive ~'+minsText(arriveParis)+
   ' · '+liveDistText(skiDist)+' skiing'+(liftCount?' · '+liftCount+' lift'+(liftCount>1?'s':''):' · no lifts')+
   (rerouted?' · rerouted around a closing lift':'')+' · '+routeColorText();
+ /* pistes added with "Add to route", each removable */
+ const viaWrap=exEl('routeVia'),vias=dest.vias||[];
+ viaWrap.replaceChildren();
+ viaWrap.hidden=!vias.length;
+ for(const v of vias){
+  const chip=document.createElement('span');chip.className='viaChip';
+  const tx=document.createElement('span');tx.textContent='Via '+v.name;
+  const rm=document.createElement('button');rm.textContent='✕';
+  rm.setAttribute('aria-label','Remove '+v.name+' from this route');
+  rm.title=rm.getAttribute('aria-label');
+  rm.addEventListener('click',()=>removeVia(v.track));
+  chip.append(tx,rm);viaWrap.append(chip);
+ }
+ if(vias.length&&currentRoute.viaWidened){
+  const note=document.createElement('span');note.className='viaNote';
+  note.textContent='other colors needed on the way';
+  viaWrap.append(note);
+ }
  const wrap=exEl('routeSteps');wrap.replaceChildren();
  const icons={ski:['#065dca','S'],lift:['#e86814','L'],walk:['#5e7184','W']};
  steps.forEach((s,i)=>{
@@ -4272,7 +4323,7 @@ function renderRouteCard(){
   what.append(b,tag);
   const small=document.createElement('small');
   const bits=[];
-  if(s.kind==='ski')bits.push(s.color+' piste · '+liveDistText(s.dist));
+  if(s.kind==='ski')bits.push(s.color+' piste · '+liveDistText(s.dist)+(s.via?' · added to route':''));
   if(s.kind==='lift'){
    if(s.walkDist)bits.push('walk '+liveDistText(s.walkDist)+' to the lift');
    const st=exStatus.liftById.get(s.liftId);
@@ -4315,15 +4366,158 @@ function renderRouteCard(){
  warnEl.textContent=warns.join(' ');
  applyRouteCardState();
  updateRouteProgress();
+ refreshViaBtn();
 }
 exEl('routeClose').addEventListener('click',()=>{currentRoute=null;hideRouteUI();schedule()});
+/* ---------- add a piste to the current route ----------
+   While a route to a chosen destination is on screen, tapping a piste
+   that is not on it offers "Add to route" on the piste card. The route
+   is recomputed so it passes through that piste: route to its top (or
+   join it where you already are), ski it, then continue to the
+   destination. An added piste is skied even if its color is not
+   allowed; the legs around it still respect the chosen colors,
+   widening only when no route exists otherwise. Several pistes can be
+   added; each is removable from its card or from the route window,
+   and the choice survives recalculation, color changes and a moving
+   destination because it lives on the destination object. */
+function mergeRouteSteps(steps){
+ const out=[];
+ for(const s of steps){
+  const last=out[out.length-1];
+  if(last&&s.kind==='ski'&&last.kind==='ski'&&last.track===s.track){
+   last.dist+=s.dist;last.arrive=s.arrive;last.via=last.via||s.via;
+   last.pts=[...last.pts,...s.pts.slice(1)];continue;
+  }
+  if(last&&s.kind==='walk'&&last.kind==='walk'){
+   last.dist+=s.dist;last.arrive=s.arrive;
+   last.pts=[...last.pts,...s.pts.slice(1)];continue;
+  }
+  out.push({...s,pts:s.pts?[...s.pts]:s.pts});
+ }
+ return out;
+}
+function viaRouteResult(startGeo,dest,allowed){
+ const vias=(dest.vias||[]).map(v=>({r:byId.get(v.track),geo:itineraries.geo[v.track]}))
+  .filter(v=>v.r&&v.geo&&v.geo.length>1);
+ if(!vias.length)return null;
+ const colorSets=[allowed];
+ const withVia=new Set([...allowed,...vias.map(v=>v.r.color)]);
+ if(withVia.size>allowed.size)colorSets.push(withVia);
+ if(allowed.size<ROUTE_COLORS.length)colorSets.push(null);
+ const colorFactor={Green:1,Blue:1.06,Red:1.22,Black:1.5};
+ for(const colors of colorSets){
+  let from=startGeo,t=0,ok=true;
+  const all=[];
+  for(const {r,geo} of vias){
+   /* join at the top, unless already on the piste further down */
+   let join=0,bestD=Infinity;
+   geo.forEach((p,i)=>{
+    const d=Math.hypot(p[0]-from[0],p[1]-from[1]);
+    if(d<bestD){bestD=d;join=i}
+   });
+   if(bestD>170)join=0;
+   if(bestD>=60){
+    const leg=dijkstra(from,geo[join],null,colors,90);
+    if(!leg){ok=false;break}
+    all.push(...routeSteps(leg).map(s=>({...s,depart:s.depart+t,arrive:s.arrive+t})));
+    t+=leg.totalSec;
+   }
+   const skiPts=geo.slice(join);
+   let skiDist=0;
+   for(let i=1;i<skiPts.length;i++)
+    skiDist+=Math.hypot(skiPts[i][0]-skiPts[i-1][0],skiPts[i][1]-skiPts[i-1][1]);
+   const skiSec=skiDist/6*(colorFactor[r.color]||1.1);
+   all.push({kind:'ski',label:r.name,track:r.id,color:r.color,via:true,
+    dist:skiDist,depart:t,arrive:t+skiSec,pts:skiPts});
+   t+=skiSec;
+   from=geo[geo.length-1];
+  }
+  if(!ok)continue;
+  const leg=dijkstra(from,dest.geo,null,colors,dest.radius);
+  if(!leg)continue;
+  all.push(...routeSteps(leg).map(s=>({...s,depart:s.depart+t,arrive:s.arrive+t})));
+  t+=leg.totalSec;
+  return {steps:mergeRouteSteps(all),totalSec:t,widened:colors!==allowed};
+ }
+ return null;
+}
+const viaIcon='<svg aria-hidden="true"><use href="#routeIcon"/></svg>';
+function refreshViaBtn(){
+ const btn=exEl('viaBtn');if(!btn)return;
+ const r=selected;
+ if(!r||!currentRoute){btn.hidden=true;return}
+ const dest=currentRoute.dest;
+ const isVia=(dest.vias||[]).some(v=>v.track===r.id);
+ const onRoute=currentRoute.steps.some(s=>s.kind==='ski'&&s.track===r.id);
+ btn.hidden=false;
+ if(!itineraries.geo[r.id]){
+  btn.className='livePrimary onRoute';btn.disabled=true;
+  btn.innerHTML='<span>Can’t add to route</span><small>no mapped line for this piste</small>';
+  btn.setAttribute('aria-label',r.name+' has no mapped line, so it cannot be added to the route');
+ }else if(isVia){
+  btn.className='livePrimary remove';btn.disabled=false;
+  btn.innerHTML=viaIcon+'<span>Remove from route</span><small>via '+exEsc(r.name)+
+   ' to '+exEsc(dest.label)+'</small>';
+  btn.setAttribute('aria-label','Remove '+r.name+' from the route to '+dest.label);
+ }else if(onRoute){
+  btn.className='livePrimary onRoute';btn.disabled=true;
+  btn.innerHTML='<span>✓ On your route</span><small>to '+exEsc(dest.label)+'</small>';
+  btn.setAttribute('aria-label',r.name+' is already on your route to '+dest.label);
+ }else{
+  btn.className='livePrimary';btn.disabled=false;
+  btn.innerHTML=viaIcon+'<span>Add to route</span><small>via '+exEsc(r.name)+
+   ' to '+exEsc(dest.label)+'</small>';
+  btn.setAttribute('aria-label','Add '+r.name+' to the route to '+dest.label);
+ }
+}
+window.refreshViaBtn=refreshViaBtn;
+function removeVia(track){
+ if(!currentRoute||!currentRoute.dest.vias)return;
+ const dest=currentRoute.dest;
+ const removed=dest.vias.find(v=>v.track===track);
+ if(!removed)return;
+ const prev=dest.vias;
+ dest.vias=prev.filter(v=>v.track!==track);
+ if(!live.fix){
+  renderRouteCard();refreshViaBtn();
+  exToast('Removed <b>'+exEsc(removed.name)+'</b> — route recalculates when GPS returns',false,4000);
+  return;
+ }
+ if(computeRoute(dest)){
+  exToast('Removed <b>'+exEsc(removed.name)+'</b> · '+
+   Math.round(currentRoute.totalSec/60)+' min to '+exEsc(dest.label),false,4000);
+ }else{
+  dest.vias=prev;refreshViaBtn();
+ }
+}
+exEl('viaBtn').addEventListener('click',()=>{
+ const r=selected;if(!r||!currentRoute)return;
+ const dest=currentRoute.dest;
+ if((dest.vias||[]).some(v=>v.track===r.id)){removeVia(r.id);return}
+ const prev=dest.vias||[];
+ dest.vias=[...prev,{track:r.id,name:r.name}];
+ if(!live.fix){
+  pendingRoute=dest;liveStartGps();liveSetFollow(true);
+  exToast('Waiting for GPS, then routing via <b>'+exEsc(r.name)+'</b>…');
+  refreshViaBtn();return;
+ }
+ if(computeRoute(dest)){
+  deselect();
+  exToast('Route now goes via <b>'+exEsc(r.name)+'</b> · '+
+   Math.round(currentRoute.totalSec/60)+' min to '+exEsc(dest.label),false,4500);
+  if(navigator.vibrate)navigator.vibrate(40);
+ }else{
+  /* no route through it: keep the previous route untouched */
+  dest.vias=prev;refreshViaBtn();
+ }
+});
 /* ---------- set route: minimize to a navigation strip and track progress ----------
    The steps window collapses so the map stays visible; the strip shows the
    step you are on, what comes next, and time/distance left, updated from
    your GPS position projected onto the route. */
 const stepLabel=s=>s.kind==='walk'?'Walk / traverse':s.label;
 const stepKindText=s=>s.kind==='ski'?s.color+' piste':s.kind==='lift'?(s.down?'lift down':'lift'):'walk';
-function hideRouteUI(){exEl('routeCard').hidden=true;exEl('routeBubble').hidden=true}
+function hideRouteUI(){exEl('routeCard').hidden=true;exEl('routeBubble').hidden=true;refreshViaBtn()}
 function applyRouteCardState(){
  const card=exEl('routeCard'),bubble=exEl('routeBubble');
  if(!currentRoute){hideRouteUI();return}
@@ -5352,10 +5546,14 @@ setInterval(()=>{
    if(fresh&&fresh.fix)dest.geo=fresh.fix.geo;
   }
   if(dest.kind==='meet'&&meetPoint)dest.geo=meetPoint.geo;
-  const result=dijkstra(live.fix.geo,dest.geo,null,allowedRouteColors,dest.radius);
+  const via=dest.vias&&dest.vias.length
+   ?viaRouteResult(live.fix.geo,dest,new Set(allowedRouteColors)):null;
+  const result=via?null:dijkstra(live.fix.geo,dest.geo,null,allowedRouteColors,dest.radius);
   currentRoute.computedAt=Date.now();
-  if(result){currentRoute.dest=dest;currentRoute.steps=routeSteps(result);
-   currentRoute.totalSec=result.totalSec;currentRoute.progress=null;
+  if(via||result){currentRoute.dest=dest;
+   currentRoute.steps=via?via.steps:routeSteps(result);
+   currentRoute.totalSec=via?via.totalSec:result.totalSec;
+   currentRoute.viaWidened=via?via.widened:false;currentRoute.progress=null;
    currentRoute.lastCum=0;currentRoute.prevStepIdx=null;
    renderRouteCard();schedule()}
  }
