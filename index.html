@@ -1200,7 +1200,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <label><input type="checkbox" id="showStatus" checked>Live open / closed</label>
 <label><input type="checkbox" id="showEat">Restaurants &amp; bars</label>
 <label><input type="checkbox" id="showWc">Toilets &amp; water</label>
-<div id="buildStamp">Build 2027-01-01 · menu declutter</div>
+<div id="buildStamp">Build 2027-01-01 · Next step only</div>
 </div>
 <div class="floating zooms">
 <button id="homeMap" class="glass icon" title="Show all pistes" aria-label="Show all pistes"><svg><use href="#home"/></svg></button>
@@ -4945,7 +4945,7 @@ function pocketRender(){
 }
 globalThis.pocketRender=pocketRender;
 async function pocketNotify(title,body,tag){
- pocketLog('Notify: '+title+' — '+body);
+ pocketLog('Notify: '+title+(body?' — '+body:''));
  if(!('Notification' in window)||Notification.permission!=='granted'){
   pocketLog('Notification blocked (permission: '+
    ('Notification' in window?Notification.permission:'unsupported')+')');
@@ -4993,15 +4993,25 @@ const stepShort=s=>{
  }
  return '🚶 Walk '+liveDistText(s.dist||0);
 };
-function pocketNotifyCurrent(prefix){
+/* Watch notifications are two lines, nothing else:
+     Next step:
+     Tufs lift
+   The step line still says what it is — "Blue Génépy", "Tufs lift",
+   "Walk 250 m" — with no counter, no following step, no prefix. */
+const stepNotifyText=s=>{
+ if(s.kind==='ski')return ((s.color||'')+' '+(s.label||'')).trim();
+ if(s.kind==='lift'){
+  const lift=(s.label||'Lift').replace(' (down)',' ↓');
+  return s.walkDist>=80?'Walk '+liveDistText(s.walkDist)+' → '+lift:lift;
+ }
+ return 'Walk '+liveDistText(s.dist||0);
+};
+function pocketNotifyCurrent(){
  if(!currentRoute)return;
  const p=currentRoute.progress,idx=p?p.idx:0;
- const s=currentRoute.steps[idx],next=currentRoute.steps[idx+1];
+ const s=currentRoute.steps[idx];
  if(!s)return;
- pocketNotify(stepShort(s),
-  (next?'Next: '+stepShort(next):'Last step → ★ '+currentRoute.dest.label)+
-  ' · '+(idx+1)+'/'+currentRoute.steps.length+
-  (prefix?' · '+prefix:''),'pocket-step');
+ pocketNotify('Next step:',stepNotifyText(s),'pocket-step');
 }
 function pocketTryResume(){
  if(!pocket.on||!pocket.audio||!pocket.audio.paused)return;
@@ -5082,10 +5092,8 @@ async function pocketStart(){
  if(live.debug&&currentRoute&&currentRoute.active&&!routeSim.on)simBegin();
  pocketLog('Pocket on'+(pocket.test?' (walk test — no set route)':''));
  if(pocket.test)
-  pocketNotify('⌚ Pocket test on',
-   'Lock the phone and pocket it. A buzz every 15 s if it stays alive.',
-   'pocket-test');
- else pocketNotifyCurrent('Pocket on');
+  pocketNotify('Test on:','15 s','pocket-test');
+ else pocketNotifyCurrent();
  exToast('⌚ <b>Pocket mode on</b> — lock the phone, the watch buzzes each step',false,5000);
  pocketRender();
  return true;
@@ -5108,25 +5116,22 @@ function pocketTick(){
  const now=Date.now();
  if(pocket.test&&currentRoute&&currentRoute.active){
   pocket.test=false;pocketLog('Route set — step updates on');
-  pocketNotifyCurrent('Route set');
+  pocketNotifyCurrent();
  }
  if(pocket.test&&now>=pocket.nextTestAt){
   pocket.testCount++;
-  const secs=Math.round((now-pocket.since)/1000);
-  pocketNotify('⌚ Pocket test #'+pocket.testCount+' · alive '+secs+' s',
-   'Fixes so far: '+pocket.fixCount+
-   (live.fix&&live.fix.acc?' · ±'+Math.round(live.fix.acc)+' m':'')+
-   '. Still locked? It works.','pocket-test');
+  pocketNotify('Test #'+pocket.testCount+':',
+   pocket.fixCount+' fixes','pocket-test');
   pocket.nextTestAt=now+15000;
   if(pocket.testCount>=20){
-   pocketNotify('⌚ Pocket test done','20 buzzes sent — pocket mode off.','pocket-test');
+   pocketNotify('Test done:','','pocket-test');
    pocketStop('Pocket test done (20 buzzes)',true);return;
   }
  }
  if(!pocket.test&&live.on&&!live.debug&&pocket.lastFixAt&&
     now-pocket.lastFixAt>90000&&!pocket.gpsLostNotified){
   pocket.gpsLostNotified=true;
-  pocketNotify('⚠ GPS lost','No fix for 90 s — step updates are paused.','pocket-gps');
+  pocketNotify('GPS lost','','pocket-gps');
  }
  if(now-pocket.lastBeatAt>15000){
   pocket.lastBeatAt=now;pocketSaveLog();pocketRender();
@@ -5183,8 +5188,8 @@ async function pocketTestBuzz(){
    :'Notifications need the home-screen app (iOS 16.4+)',true,6000);
   pocketRender();return;
  }
- if(currentRoute&&currentRoute.active)pocketNotifyCurrent('Test');
- else pocketNotify('⌚ Test buzz','If the watch buzzed, notifications reach it.','pocket-test');
+ if(currentRoute&&currentRoute.active)pocketNotifyCurrent();
+ else pocketNotify('Test buzz','','pocket-test');
  exToast('Test buzz sent — check the watch',false,3500);
 }
 /* Debug simulation: the dot skis the set route by itself (~15 s per
@@ -5270,9 +5275,6 @@ async function routeSimToggle(){
  }
  if(!pocket.on)await pocketStart();
  simBegin();
- pocketNotify('▶ Simulating route',
-  'Debug dot is skiing the route. Step buzzes should follow — lock the phone now.',
-  'pocket-sim');
  exToast(pocket.on?'▶ <b>Simulating</b> — lock the phone and watch for step buzzes'
   :'▶ <b>Simulating</b> without pocket mode — step changes land in the log',false,5000);
  pocketRender();
@@ -5409,7 +5411,7 @@ function updateRouteProgress(){
   exToast('★ <b>Arrived at '+exEsc(dest.label)+'</b>',false,7000);
   if(navigator.vibrate)navigator.vibrate([90,60,90]);
   if(pocket.on){
-   pocketNotify('★ '+dest.label,'Done · pocket off','pocket-done');
+   pocketNotify('Arrived:',dest.label,'pocket-done');
    simStop();pocketStop('Arrived — pocket mode off',true);
   }
  }
@@ -5421,15 +5423,11 @@ function updateRouteProgress(){
   const stepLeftM=currentRoute.stepLens[idx]*(1-stepFrac);
   if(!offRoute&&nextStep&&stepLeftM<200&&currentRoute.pocketWarnedIdx!==idx){
    currentRoute.pocketWarnedIdx=idx;
-   pocketNotify('In '+Math.max(20,Math.round(stepLeftM/10)*10)+' m → '+
-    stepShort(nextStep),
-    (steps[idx+2]?'Then: '+stepShort(steps[idx+2]):'Then: ★ '+dest.label)+
-    ' · '+(idx+2)+'/'+steps.length,'pocket-step');
+   pocketNotify('Next step:',stepNotifyText(nextStep),'pocket-step');
   }
   if(offRoute&&prev&&!prev.offRoute&&Date.now()-pocket.lastOffNotify>180000){
    pocket.lastOffNotify=Date.now();
-   pocketNotify('⚠ Off route ~'+liveDistText(offDist),
-    stepShort(s)+' · '+(idx+1)+'/'+steps.length+' · unlock phone','pocket-off');
+   pocketNotify('Off route:',stepNotifyText(s),'pocket-off');
   }
  }
  /* compact strip text */
@@ -5511,7 +5509,7 @@ exEl('routeSetBtn').addEventListener('click',()=>{
   exToast('Route set to <b>'+exEsc(currentRoute.dest.label)+'</b>'+
    (s?' · '+exEsc(stepShort(s)):'')+
    (pocket.on?'':' · ⌚ Pocket for watch updates'),false,4500);
-  if(pocket.on)pocketNotifyCurrent('Route set');
+  if(pocket.on)pocketNotifyCurrent();
   if(navigator.vibrate)navigator.vibrate(40);
   startRouteAnim();
  }else{
